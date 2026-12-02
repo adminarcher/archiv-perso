@@ -472,6 +472,31 @@ a.btn{text-decoration:none;text-align:center;display:inline-flex;align-items:cen
 
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* années */
+.periods.yrs button small{font-size:.65em;opacity:.7;margin-left:3px}
+.evo{font-family:var(--f-num);font-size:.85rem;font-weight:700;white-space:nowrap;color:var(--muted)}
+.evo.up{color:#4cc38a!important}.evo.dn{color:var(--red-fg)!important}
+.muted{color:var(--muted);font-weight:400}
+.ytab-w{overflow-x:auto;margin:0 -4px}
+.ytab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.84rem}
+.ytab th,.ytab td{padding:8px 4px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+.ytab th:first-child,.ytab td:first-child{text-align:left;white-space:normal;color:var(--muted);min-width:96px}
+.ytab th{font-family:var(--f-num);font-size:1.05rem}.ytab th small{display:block;font-size:.6rem;font-weight:400;color:var(--muted)}
+.ytab .sel{color:var(--gold);font-weight:700}
+.ymc{display:flex;align-items:flex-end;gap:4px;height:150px;border-bottom:1px solid var(--line)}
+.ymc .m{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:1px;height:100%}
+.ymc .m i{display:block;width:45%;min-height:2px;background:var(--gold);border-radius:3px 3px 0 0}
+.ymc .m i.p{background:var(--line)}.ymc .m.on i{outline:2px solid var(--violet)}
+.ymx{display:flex}.ymx span{flex:1;text-align:center}
+.lgy{display:flex;gap:16px;margin-top:8px;font-size:.85rem;color:var(--muted)}.lgy i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--gold);margin-right:6px}.lgy i.p{background:var(--line)}
+details.ycl{border:1px solid var(--line-soft);border-radius:14px;padding:4px 12px;margin-top:8px}
+details.ycl.card{padding:6px 16px;display:block}
+details.ycl>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;cursor:pointer}
+details.ycl>summary::-webkit-details-marker{display:none}
+details.ycl>summary::after{content:"▾";color:var(--muted);margin-left:6px}details.ycl[open]>summary::after{content:"▴"}
+details.ycl .yy{font-family:var(--f-num);font-size:1.3rem;font-weight:700}details.ycl .yy small{font-size:.6em;color:var(--muted);font-weight:400}
+details.ycl .ys{margin-left:auto;text-align:right}
+button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 </style>
 </head>
 <body>
@@ -611,14 +636,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       <label>Du <input type="date" id="dFrom"></label>
       <label>au <input type="date" id="dTo"></label>
     </div>
+    <div class="periods yrs" id="yearChips" hidden></div>
     <div class="note" id="periodLbl"></div>
   </section>
 
   <div id="viewRes" class="wrap" hidden>
     <div id="resBody" class="wrap"></div>
     <section class="card">
-      <div class="label">Envoyer la période</div>
-      <div class="note">PDF + Excel de la période, avec les factures. Choisis « Mail » dans le menu Partager.</div>
+      <div class="label" id="resShareLbl">Envoyer la période</div>
+      <div class="note" id="resShareNote">PDF + Excel de la période, avec les factures. Choisis « Mail » dans le menu Partager.</div>
       <button class="btn pri" id="resShare" type="button">Préparer l’envoi</button>
       <div class="row3"><button class="btn sec" id="pdfBtn" type="button">PDF</button><button class="btn sec" id="xlsBtn" type="button">Excel</button></div>
       <div class="mailst" id="resMail" hidden></div>
@@ -884,6 +910,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="row2"><h2>Facture</h2><button class="btn sec sm" data-close>Fermer</button></div>
   <img class="imgbig" id="imgBig" alt="Facture">
 </div></div>
+<div class="invbar" id="recapBox" hidden><div class="ibcard" role="dialog" aria-label="Récapitulatif annuel"><div class="ibk">Bonne année !</div><div class="ibtx" id="recapTx"></div><div class="ibsub" id="recapSub"></div><div class="ibbtns"><button type="button" class="ibgo" id="recapGo">Voir</button><button type="button" class="ibx" id="recapLater">Plus tard</button></div></div></div>
 <div class="invbar" id="invBar" hidden><div class="ibcard" role="dialog" aria-label="Course enregistrée"><div class="ibk">Course enregistrée</div><div class="ibtx" id="invBarTx"></div><div class="ibsub">Faire la facture de cette course ?</div><div class="ibbtns"><button type="button" class="ibgo" id="invBarGo">Facture</button><button type="button" class="ibx" id="invBarX">Fermer</button></div></div></div>
 
 <div class="sheet" id="invSheet" hidden><div class="pane">
@@ -924,7 +951,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 "use strict";
 /* ================= ARCHIV · noyau ================= */
 const PERSO=true; // remplacé par true pour la version perso
-const APPV="1.3.9";
+const APPV="1.4.0";
 const CONTACT="Noaro.taxi@gmail.com";
 const APP_URL_DEFAULT=PERSO?"https://adminarcher.github.io/archiv-perso/":"https://adminarcher.github.io/archiv/";
 const APP_NAME=PERSO?"Archiv Perso":"Archiv";
@@ -1228,7 +1255,7 @@ $("incBtn").onclick=()=>{$("tagDate").value=curDayKey();renderTags();$("incSheet
 
 /* ================= périodes ================= */
 let period="today",tab="in";
-const PERIODS=[["today","Aujourd'hui"],["yesterday","Hier"],["week","Semaine"],["month","Mois"],["lastmonth","Mois dernier"],["quarter","Trimestre"],["lastquarter","Trim. dernier"],["year","Année"],["custom","Dates…"]];
+const PERIODS=[["today","Aujourd'hui"],["yesterday","Hier"],["week","Semaine"],["month","Mois"],["lastmonth","Mois dernier"],["quarter","Trimestre"],["lastquarter","Trim. dernier"],["year","Année"],["years","Années ▸"],["custom","Dates…"]];
 PERIODS.forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.dataset.v=v;b.onclick=()=>{period=v;renderCurrent();};$("periods").appendChild(b);});
 (function(){const t=dayKey(new Date());$("dFrom").value=t.slice(0,8)+"01";$("dTo").value=t;})();
 $("dFrom").onchange=$("dTo").onchange=()=>renderCurrent();
@@ -1243,13 +1270,15 @@ function range(){
     case "quarter":{const q=Math.floor(d0.getMonth()/3);a=new Date(d0.getFullYear(),q*3,1);b=d0;name="T"+(q+1)+" "+d0.getFullYear()+" (en cours)";break;}
     case "lastquarter":{let q=Math.floor(d0.getMonth()/3)-1,y=d0.getFullYear();if(q<0){q=3;y--;}a=new Date(y,q*3,1);b=new Date(y,q*3+3,0);name="T"+(q+1)+" "+y;break;}
     case "year":a=new Date(d0.getFullYear(),0,1);b=d0;name="Année "+d0.getFullYear();break;
+    case "years":return yearR(selYear());
     default:{const f=$("dFrom").value,t=$("dTo").value;a=f?new Date(f+"T00:00"):d0;b=t?new Date(t+"T00:00"):d0;if(a>b)[a,b]=[b,a];name="Du "+fmtD(a)+" au "+fmtD(b);}
   }
   return {from:dayKey(a),to:dayKey(b),name};}
 function ridesIn(R){const out=[];Object.keys(days).sort().forEach(k=>{if(k>=R.from&&k<=R.to)(days[k]||[]).forEach(r=>out.push(Object.assign({d:k},r)));});return out;}
 function renderPeriod(){
   document.querySelectorAll("#periods button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===period)));
-  $("customBox").hidden=period!=="custom";const R=range();$("periodLbl").textContent=R.name;return R;}
+  $("customBox").hidden=period!=="custom";const Y=$("yearChips");Y.hidden=period!=="years";if(period==="years")Y.innerHTML=yearChipsHtml();
+  const R=range();$("periodLbl").textContent=R.name;return R;}
 
 /* ================= briques ================= */
 function barsCard(title,obj,labelFn,order,total){
@@ -1316,10 +1345,13 @@ function vanCard(R,s){if(!hasVan()&&!s.van)return "";const vc=vanCounts();
 function renderRes(){
   const R=renderPeriod();const rides=ridesIn(R);const s=stats(rides);const B=$("resBody");const EX=expIn(R);
   $("pdfBtn").disabled=$("xlsBtn").disabled=$("resShare").disabled=!rides.length&&!EX.length;
-  resetSharer("res");
+  resetSharer("res");$("resShareLbl").textContent=R.y?"Récapitulatif annuel "+R.y:"Envoyer la période";$("resShareNote").textContent=R.y?"PDF + Excel de toute l’année, avec la comparaison année par année et le détail mois par mois.":"PDF + Excel de la période, avec les factures. Choisis « Mail » dans le menu Partager.";
+  if(R.y){const reg=resHtml(R,rides,s,EX);B.innerHTML=yearsHtml(R.y)+(reg?'<details class="card ycl"><summary><span class="label" style="margin:0">Tous les résultats de '+R.y+'</span><span class="ys">détail</span></summary><div class="wrap">'+reg+'</div></details>':'');wireYears();return;}
   if(!rides.length){B.innerHTML='<div class="card"><div class="empty">Aucune course sur cette période. Les résultats apparaîtront ici dès ta première saisie.</div></div>'+(EX.length?expCard(R,EX,false):'');return;}
+  B.innerHTML=resHtml(R,rides,s,EX);}
+function resHtml(R,rides,s,EX){if(!rides.length)return EX.length?expCard(R,EX,false):"";
   const nDays=new Set(rides.map(r=>r.d)).size;
-  B.innerHTML='<div class="kpis">'+
+  return '<div class="kpis">'+
     '<div class="kpi main"><span class="n">'+esc(eur(s.total,true))+'</span><span class="l">Chiffre d’affaires TTC · '+plural(nDays,"jour")+' travaillé'+(nDays>1?"s":"")+'</span></div>'+
     '<div class="kpi"><span class="n">'+s.n+'</span><span class="l">Courses</span></div>'+
     '<div class="kpi"><span class="n">'+esc(eur(s.avg,true))+'</span><span class="l">Panier moyen</span></div>'+
@@ -1744,6 +1776,7 @@ function buildPdf(R,rides,extra){
   if(WK.length){const S=workSum(WK);doc.autoTable(Object.assign({},base,{startY:(doc.lastAutoTable?doc.lastAutoTable.finalY:20)+8,head:[["Temps de travail","Début","Fin","Total","Pauses","Effectif"]],
     body:WK.map(w=>[fmtK(w.d),hh(hm(new Date(w.s))),w.open?"en cours":hh(hm(new Date(w.e))),dur(w.tot),dur(w.pz),dur(w.eff)]).concat([["Total","","",dur(S.tot),dur(S.pz),dur(S.eff)]]),
     styles:{fontSize:8,cellPadding:1.6},columnStyles:{3:{halign:"right"},4:{halign:"right"},5:{halign:"right"}}}));}
+  if(R.y)recapFor(R.y).pdf(doc,base);
   const pages=doc.internal.getNumberOfPages();
   for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(120);doc.text("ARCHIV · "+(who()||"")+" · page "+i+"/"+pages,W/2,290,{align:"center"});}
   return doc;}
@@ -1781,6 +1814,7 @@ function buildXlsx(R,rides,shiftList,type){
     if(PF.FX.length){bf.push([],["Charges fixes sur la période","TTC (€)","HT (€)"]);PF.FX.forEach(x=>bf.push([x.name,x.ttc,x.ht]));}
     const ys=Object.keys(social).sort();if(ys.length){bf.push([],["Charges sociales par année","CAMTI / trim. (€)","CARTI / trim. (€)","Total annuel (€)"]);ys.forEach(y=>bf.push([y,+social[y].camti||0,+social[y].carti||0,4*((+social[y].camti||0)+(+social[y].carti||0))]));}
     const ws6=XLSX.utils.aoa_to_sheet(bf);ws6["!cols"]=[{wch:34},{wch:16},{wch:16},{wch:16}];XLSX.utils.book_append_sheet(wb,ws6,"Bénéfice");}}
+  if(R.y)recapFor(R.y).xlsx(wb);
   return XLSX.write(wb,{bookType:"xlsx",type:type||"array"});}
 function buildCsv(R,rides){const q=v=>{const s=String(v==null?"":v);return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
   const L=[["Date","Départ","Fin","Durée (min)","Montant (€)","Van","Annulée","Destination","Client","Paiement"]].concat(rides.map(r=>[fmtK(r.d),hh(r.t),hh(r.f),r.dur||"",String(r2(r.a)).replace(".",","),r.v?"oui":"",r.x?annSrc(r):"",r.x?"":destOf(r),r.cln||"",r.cl?(r.np?"à encaisser":"payée"):r.ptk?(r.ptPay==="collegue"?(r.npt?"à encaisser (collègue)":"payée par le collègue"):"client direct"):""]));
@@ -2009,6 +2043,7 @@ function resaListHtml(){const now=Date.now();const today=dayKey(new Date());
 function cliListHtml(){const U=unpaidOf();const tot=U.reduce((t,r)=>t+(+r.a||0),0);
   let h='<button class="newexp" id="clNew" type="button">＋ Nouveau client</button>';
   if(U.length)h+='<div class="kpi" style="border-color:var(--red-line)"><span class="n" style="color:var(--red-fg)">'+esc(eur(tot,true))+'</span><span class="l">À encaisser auprès des clients en compte · '+plural(U.length,"course")+'</span></div>';
+  h+=cliRankHtml();
   if(clients.length>8)h+='<input class="tagin" id="clSearch" placeholder="Rechercher un client…" autocomplete="off">';
   if(!clients.length)return h+'<div class="empty">Aucun client pour l’instant. Crée une fiche pour tes clients personnels.</div>';
   const L=clients.slice().sort((a,b)=>(a.nom||"").localeCompare(b.nom||"","fr"));
@@ -2068,7 +2103,7 @@ function openFiche(id){const c=cliById(id);if(!c)return;const P=$("cfPane");
     else h+='<div class="note">Rien à encaisser.</div>';
     h+='<div class="note">Touche une course pour la marquer payée ou non payée.</div></section>';}
   if(nxt.length)h+='<section class="card"><div class="label">Réservations</div><div class="list">'+nxt.map(resaCard).join("")+'</div></section>';
-  h+='<section class="card quiet"><div class="label">Dernières courses</div>'+(hist.length?'<div class="list">'+hist.map(r=>payRow(r,true)).join("")+'</div>':'<div class="note">Aucune course enregistrée pour ce client.</div>')+'</section>';
+  h+=cliYearsHtml(id);
   P.innerHTML=h;$("cfSheet").hidden=false;P.scrollTop=0;
   $("cfEdit").onclick=()=>openClient(c);$("cfGo").onclick=()=>{$("cfSheet").hidden=true;launchRide(c.id,null);};
   $("cfResa").onclick=()=>openResa(null,c.id);
@@ -2299,6 +2334,129 @@ function showInvQr(d,id){const r=rideOf(d,id);if(!r||!r.inv)return;iqUrl=invUrl(
 $("iqCopy").onclick=()=>copyText(iqUrl,"Lien de la facture copié");
 $("iqShare").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"Facture taxi",text:"Votre facture / Your invoice :",url:iqUrl});}catch(e){}}else copyText(iqUrl,"Lien de la facture copié");};
 
+/* ================= ANNÉES : comparaison d'une année sur l'autre, récapitulatif annuel ================= */
+let yrSel=null,clYear=null;
+const curY=()=>String(new Date().getFullYear());
+function yearsWithData(){const ys=new Set([curY()]);
+  Object.keys(days).forEach(k=>{if((days[k]||[]).length)ys.add(k.slice(0,4));});
+  Object.keys(exps).forEach(m=>{if((exps[m]||[]).length)ys.add(m.slice(0,4));});
+  return [...ys].sort();}
+function yearR(y){const cur=y===curY();return {from:y+"-01-01",to:cur?dayKey(new Date()):y+"-12-31",name:"Année "+y+(cur?" (en cours)":""),y};}
+function selYear(){const ys=yearsWithData();if(yrSel&&ys.includes(yrSel))return yrSel;const past=ys.filter(y=>y<curY());return past.length?past[past.length-1]:curY();}
+function yearSum(y,R){R=R||yearR(y);const rides=ridesIn(R);const s=stats(rides);const nD=new Set(rides.map(r=>r.d)).size;
+  const W=workIn(R);const eff=workSum(W).eff;const PF=profitOf(R);const EX=expIn(R);
+  const months=Array.from({length:12},()=>({ca:0,n:0}));rides.forEach(r=>{const m=+r.d.slice(5,7)-1;months[m].ca+=+r.a||0;if(!r.x)months[m].n++;});
+  const cat={};EX.forEach(e=>{const k=catLabel(e.cat,e.catL);cat[k]=(cat[k]||0)+(+e.ttc||0);});
+  return {y,R,rides,s,nD,eff,PF,EX,months,cat,air:s.zone["Aéroport de Nice"]||{n:0,ca:0}};}
+function evo(a,b,inv,short){if(!b||!isFinite(a)||!isFinite(b))return "";const p=Math.round((a/b-1)*100);const good=inv?p<0:p>0,bad=inv?p>0:p<0;
+  return '<span class="evo '+(good?"up":bad?"dn":"")+'">'+(short?(p>0?"+":""):(p>0?"▲ +":p<0?"▼ ":"= "))+p+' %</span>';}
+function evoTxt(a,b){if(!b)return "";const p=Math.round((a/b-1)*100);return (p>0?"+":"")+p+" %";}
+const YROWS=[
+  ["Chiffre d’affaires TTC",Y=>Y.s.total,v=>eur(v)],
+  ["Courses",Y=>Y.s.n,v=>String(v)],
+  ["Panier moyen",Y=>Y.s.n?Y.s.total/Y.s.n:0,v=>eur(v)],
+  ["Jours travaillés",Y=>Y.nD,v=>String(v)],
+  ["CA moyen par jour",Y=>Y.nD?Y.s.total/Y.nD:0,v=>eur(v)],
+  ["CA par heure effective",Y=>Y.eff>=9e5?Y.s.total/(Y.eff/36e5):0,v=>v?eur(v):"–"],
+  ["Courses aéroport",Y=>Y.air.n,v=>String(v)],
+  ["Courses van",Y=>Y.s.van,v=>String(v)],
+  ["Annulations",Y=>Y.s.ann,v=>String(v),true],
+  ["Dépenses TTC",Y=>Y.PF.ES.ttc,v=>eur(v),true],
+  ["Bénéfice (HT, après charges)",Y=>Y.PF.profit,v=>eur(v)]];
+function yearChipsHtml(){const ys=yearsWithData().slice().reverse();const y=selYear();
+  return ys.map(x=>'<button type="button" data-yr="'+x+'" aria-pressed="'+(x===y)+'">'+x+(x===curY()?' <small>en cours</small>':'')+'</button>').join("");}
+
+/* ---------- cartes de comparaison (onglet Résultats › Années) ---------- */
+function yearsHtml(y){
+  const ys=yearsWithData();const A=yearSum(y);const py=String(+y-1);const hasPrev=ys.includes(py);const B=hasPrev?yearSum(py):null;
+  const show=ys.filter(x=>x<=y).slice(-4);const S=Object.fromEntries(show.map(x=>[x,x===y?A:x===py&&B?B:yearSum(x)]));
+  let h='';
+  /* même date l'an dernier, pour l'année en cours */
+  if(y===curY()&&hasPrev){const to=py+dayKey(new Date()).slice(4);const C=yearSum(py,{from:py+"-01-01",to,name:""});
+    h+='<div class="card"><div class="label">Cette année, à la même date que l’an dernier</div><div class="mini">'+
+      [["Chiffre d’affaires",A.s.total,C.s.total,eur],["Courses",A.s.n,C.s.n,String],["Panier moyen",A.s.n?A.s.total/A.s.n:0,C.s.n?C.s.total/C.s.n:0,eur]].map(([l,a,b,f])=>
+        '<div class="r"><span>'+l+'</span><span>'+esc(f(a))+' <small class="muted">contre '+esc(f(b))+'</small> '+evo(a,b)+'</span></div>').join("")+
+      '</div><div class="note">Du 1er janvier au '+esc(fmtK(dayKey(new Date())))+', comparé à la même période de '+py+'.</div></div>';}
+  /* tableau année par année */
+  h+='<div class="card"><div class="label">Année par année</div><div class="ytab-w"><table class="ytab"><thead><tr><th></th>'+
+    show.map(x=>'<th'+(x===y?' class="sel"':'')+'>'+x+(x===curY()?'<small>en cours</small>':'')+'</th>').join("")+(hasPrev?'<th>Évol.</th>':'')+'</tr></thead><tbody>'+
+    YROWS.map(([l,f,fmt,inv])=>'<tr><td>'+esc(l)+'</td>'+show.map(x=>'<td'+(x===y?' class="sel"':'')+'>'+esc(fmt(f(S[x])))+'</td>').join("")+
+      (hasPrev?'<td>'+evo(f(A),f(B),inv,true)+'</td>':'')+'</tr>').join("")+
+    '</tbody></table></div>'+(hasPrev?'<div class="note">Évolution '+y+' par rapport à '+py+(y===curY()?' (année en cours, pas encore terminée)':'')+'.</div>':'<div class="note">La comparaison apparaîtra dès que tu auras deux années de données.</div>')+'</div>';
+  /* mois par mois */
+  {const max=Math.max(1,...A.months.map(m=>m.ca),...(B?B.months.map(m=>m.ca):[0]));const MN=["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"];
+    h+='<div class="card"><div class="label">Chiffre d’affaires mois par mois</div><div class="tipline" id="tipY">Touche un mois pour le détail</div><div class="ymc" id="ymc">'+
+      A.months.map((m,i)=>{const p=B?B.months[i]:null;const tip=MN[i]+" "+y+" : "+eur(m.ca)+" · "+plural(m.n,"course")+(p?" | "+py+" : "+eur(p.ca)+(p.ca?" ("+evoTxt(m.ca,p.ca)+")":""):"");
+        return '<div class="m" data-tip="'+esc(tip)+'">'+(B?'<i class="p" style="height:'+(p.ca/max*100).toFixed(1)+'%"></i>':'')+'<i style="height:'+(m.ca/max*100).toFixed(1)+'%"></i></div>';}).join("")+
+      '</div><div class="cxx ymx">'+MN.map(m=>'<span>'+m[0].toUpperCase()+'</span>').join("")+'</div>'+
+      '<div class="lgy"><span><i></i>'+y+'</span>'+(B?'<span><i class="p"></i>'+py+'</span>':'')+'</div></div>';}
+  /* destinations */
+  {const keys=destOrder(A.s.zone).filter(k=>A.s.zone[k]).concat(B?destOrder(B.s.zone).filter(k=>B.s.zone[k]&&!A.s.zone[k]):[]);
+    if(keys.length)h+='<div class="card"><div class="label">Destinations · '+y+(B?' comparé à '+py:'')+'</div><div class="mini">'+keys.map(k=>{const a=A.s.zone[k]||{n:0,ca:0},b=B&&B.s.zone[k]||{n:0,ca:0};
+      return '<div class="r"><span>'+esc(k==="?"?"Non renseigné":k)+'<small class="muted"> · '+a.n+(B?' (contre '+b.n+')':'')+'</small></span><span>'+esc(eur(a.ca))+' '+(B?evo(a.ca,b.ca)||(a.ca&&!b.ca?'<span class="evo up">nouveau</span>':''):'')+'</span></div>';}).join("")+'</div></div>';}
+  /* dépenses */
+  {const keys=[...new Set(Object.keys(A.cat).concat(B?Object.keys(B.cat):[]))].sort((a,b)=>(A.cat[b]||0)-(A.cat[a]||0));
+    if(keys.length)h+='<div class="card"><div class="label">Dépenses par catégorie · '+y+(B?' comparé à '+py:'')+'</div><div class="mini">'+keys.map(k=>{const a=A.cat[k]||0,b=B?B.cat[k]||0:0;
+      return '<div class="r"><span>'+esc(k)+(B?'<small class="muted"> · '+esc(eur(b))+' en '+py+'</small>':'')+'</span><span>'+esc(eur(a))+' '+(B&&b?evo(a,b,true):'')+'</span></div>';}).join("")+
+      '<div class="r"><span><b>Total TTC</b></span><span><b>'+esc(eur(A.PF.ES.ttc))+'</b></span></div></div>'+(B?'<div class="note">Flèche verte : tu as dépensé moins que l’année précédente.</div>':'')+'</div>';}
+  if(PERSO)h+=persoYearCard(A,B);
+  return h;}
+function wireYears(){const B=$("ymc"),T=$("tipY");if(B&&T){const show=e=>{const el=e.target.closest("[data-tip]");if(!el)return;B.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));el.classList.add("on");T.textContent=el.dataset.tip;};
+  B.addEventListener("pointerover",show);B.addEventListener("click",show);}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-yr]");if(!b)return;yrSel=b.dataset.yr;renderCurrent();});
+
+/* ---------- pages et feuilles ajoutées au PDF / Excel du récapitulatif annuel ---------- */
+function recapFor(y){const A=yearSum(y);const py=String(+y-1);const B=yearsWithData().includes(py)?yearSum(py):null;const MN=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  const comp=YROWS.map(([l,f,fmt])=>[l,fmt(f(A))].concat(B?[fmt(f(B)),evoTxt(f(A),f(B))]:[]));
+  const months=A.months.map((m,i)=>[MN[i],String(m.n),eur(m.ca)].concat(B?[eur(B.months[i].ca),B.months[i].ca?evoTxt(m.ca,B.months[i].ca):""]:[]));
+  const head1=["",y].concat(B?[py,"Évolution"]:[]),head2=["Mois","Courses "+y,"CA "+y].concat(B?["CA "+py,"Évolution"]:[]);
+  return {
+    pdf(doc,base){const n0=doc.internal.getNumberOfPages();doc.addPage();doc.setTextColor(19,20,23);doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("Récapitulatif annuel "+y+(B?" · comparaison avec "+py:""),14,16);
+      doc.autoTable(Object.assign({},base,{startY:22,head:[head1],body:comp,columnStyles:{1:{halign:"right"},2:{halign:"right"},3:{halign:"right"}}}));
+      doc.autoTable(Object.assign({},base,{startY:doc.lastAutoTable.finalY+8,head:[head2],body:months.concat([["Total",String(A.s.n),eur(A.s.total)].concat(B?[eur(B.s.total),evoTxt(A.s.total,B.s.total)]:[])]),columnStyles:{1:{halign:"right"},2:{halign:"right"},3:{halign:"right"},4:{halign:"right"}}}));
+      if(PERSO)persoYearPdf(doc,base,A,B);
+      try{if(typeof doc.movePage==="function"){const last=doc.internal.getNumberOfPages();for(let p=n0+1;p<=last;p++)doc.movePage(p,2+(p-n0-1));}}catch(e){}},
+    xlsx(wb){const s1=XLSX.utils.aoa_to_sheet([["Récapitulatif annuel "+y],[],head1].concat(comp));s1["!cols"]=[{wch:30},{wch:14},{wch:14},{wch:12}];
+      const s2=XLSX.utils.aoa_to_sheet([head2].concat(A.months.map((m,i)=>[MN[i],m.n,r2(m.ca)].concat(B?[r2(B.months[i].ca),B.months[i].ca?Math.round((m.ca/B.months[i].ca-1)*1000)/10:""]:[]))));s2["!cols"]=[{wch:12},{wch:12},{wch:12},{wch:12},{wch:12}];
+      XLSX.utils.book_append_sheet(wb,s1,"Année "+y);XLSX.utils.book_append_sheet(wb,s2,"Mois par mois");
+      const N=wb.SheetNames||[];["Mois par mois","Année "+y].forEach(n=>{const i=N.indexOf(n);if(i>0){N.splice(i,1);N.splice(Math.min(N.indexOf("Synthèse")+1||1,N.length),0,n);}});}};}
+async function recapFiles(y,opts){const R=yearR(y);R.name="Récapitulatif annuel "+y;const rides=ridesIn(R);const W=workIn(R);
+  return {R,rides,P:await periodFiles(R,rides,W.map(w=>w.sh),workExtra(W,R,rides),opts)};}
+
+/* ---------- le 1er janvier : récap de l'année écoulée ---------- */
+function recapDue(){const y=String(+curY()-1);settings.recap=settings.recap||{};
+  if(settings.recap[y])return null;if(!Object.keys(days).some(k=>k.startsWith(y)&&(days[k]||[]).length))return null;return y;}
+function checkRecap(){if(!profile||locked)return;const y=recapDue();if(!y)return;
+  if(PERSO&&amOn()&&!(settings.recapMail||{})[y]){amSendRecap(y);}
+  if(settings.recapLater===dayKey(new Date())||!$("recapBox").hidden)return;
+  $("recapTx").textContent="Ton récapitulatif "+y+" est prêt";
+  $("recapSub").textContent=PERSO&&amOn()?"Il part aussi tout seul par email. Tu peux le télécharger en PDF + Excel.":"Bilan complet de l’année en PDF + Excel, avec la comparaison des années.";
+  $("recapBox").hidden=false;$("recapGo").onclick=()=>{settings.recap[y]=1;save("settings");$("recapBox").hidden=true;openYear(y,true);};
+  $("recapLater").onclick=()=>{settings.recapLater=dayKey(new Date());save("settings");$("recapBox").hidden=true;};}
+function openYear(y,prep){yrSel=y;period="years";showTab("res");if(prep)setTimeout(()=>{const s=$("resShare");if(s){s.scrollIntoView({block:"center"});prepareSharer("res");}},200);}
+
+/* ---------- clients : activité année par année ---------- */
+function cliYears(id){const all=allRides().filter(r=>r.cl===id);const by={};all.forEach(r=>{const y=r.d.slice(0,4);(by[y]=by[y]||[]).push(r);});return by;}
+function cliYearSum(L){const real=L.filter(r=>!r.x);const ca=L.reduce((t,r)=>t+(+r.a||0),0);const z={};real.forEach(r=>{const k=destOf(r);z[k]=(z[k]||0)+1;});
+  return {n:real.length,ca,avg:real.length?ca/real.length:0,top:Object.keys(z).sort((a,b)=>z[b]-z[a]).slice(0,3).map(k=>k+" ("+z[k]+")"),np:L.filter(r=>r.np).reduce((t,r)=>t+(+r.a||0),0)};}
+function cliYearsHtml(id){const by=cliYears(id);const ys=Object.keys(by).sort().reverse();
+  if(!ys.length)return '<section class="card quiet"><div class="label">Activité par année</div><div class="note">Aucune course enregistrée pour ce client.</div></section>';
+  return '<section class="card quiet"><div class="label">Activité par année</div>'+ys.map((y,i)=>{const S=cliYearSum(by[y]);const P=by[String(+y-1)]?cliYearSum(by[String(+y-1)]):null;
+    const L=by[y].slice().reverse();
+    return '<details class="ycl"'+(i===0?' open':'')+'><summary><span class="yy">'+y+(y===curY()?' <small>en cours</small>':'')+'</span><span class="ys">'+plural(S.n,"course")+' · <b>'+esc(eur(S.ca))+'</b>'+(P?' '+evo(S.ca,P.ca):'')+'</span></summary>'+
+      '<div class="mini"><div class="r"><span>Panier moyen</span><span>'+esc(eur(S.avg))+(P?' <small class="muted">contre '+esc(eur(P.avg))+'</small>':'')+'</span></div>'+
+      (P?'<div class="r"><span>Courses en '+(+y-1)+'</span><span>'+P.n+' · '+esc(eur(P.ca))+'</span></div>':'')+
+      (S.np?'<div class="r"><span>Reste à encaisser</span><span style="color:var(--red-fg)">'+esc(eur(S.np))+'</span></div>':'')+'</div>'+
+      (S.top.length?'<div class="note">Destinations : '+esc(S.top.join(", "))+'</div>':'')+
+      '<div class="list">'+L.map(r=>payRow(r,true)).join("")+'</div></details>';}).join("")+'</section>';}
+function cliRankHtml(){if(!clients.length)return "";const ys=[...new Set(allRides().filter(r=>r.cl).map(r=>r.d.slice(0,4)))].sort().reverse();if(!ys.length)return "";
+  const y=clYear&&ys.includes(clYear)?clYear:ys[0];const py=String(+y-1);
+  const rows=clients.map(c=>{const by=cliYears(c.id);const S=by[y]?cliYearSum(by[y]):null;const P=by[py]?cliYearSum(by[py]):null;return {c,S,P};}).filter(x=>x.S).sort((a,b)=>b.S.ca-a.S.ca);
+  return '<details class="card ycl rank"><summary><span class="label" style="margin:0">Classement des clients</span><span class="ys">'+y+'</span></summary>'+
+    (ys.length>1?'<div class="chipsel sm">'+ys.map(x=>'<button type="button" data-cly="'+x+'" aria-pressed="'+(x===y)+'">'+x+'</button>').join("")+'</div>':'')+
+    '<div class="mini">'+rows.map((x,i)=>'<button type="button" class="r" data-cf="'+x.c.id+'"><span><b>'+(i+1)+'.</b> '+esc(cliName(x.c))+'<small class="muted"> · '+plural(x.S.n,"course")+'</small></span><span>'+esc(eur(x.S.ca))+' '+(x.P?evo(x.S.ca,x.P.ca):'')+'</span></button>').join("")+'</div></details>';}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cly]");if(!b)return;clYear=b.dataset.cly;renderCli();const d=document.querySelector("details.rank");if(d)d.open=true;});
+
 /* ================= ARCHIV PERSO : passagers, âge, type de clientèle ================= */
 (function(){
   const seg=(box,items,key)=>{box.innerHTML="";items.forEach(([v,big,sm])=>{const b=document.createElement("button");b.type="button";b.className="tb";b.dataset.v=v;
@@ -2408,6 +2566,26 @@ function amRetry(){if(!amOn()||!navigator.onLine)return;const k=Object.keys(shif
 window.addEventListener("online",()=>setTimeout(amRetry,3000));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(amRetry,4000);});
 setTimeout(amRetry,6000);
+/* ---------- clientèle : comparaison d'une année sur l'autre ---------- */
+function persoYearRows(A,B){const pc=(o,k,s)=>s.n&&o[k]?Math.round(o[k].n/s.n*100):0;const ph=s=>s.pax?Math.round(s.h/s.pax*100):0;const grp=s=>{const n=Object.values(s.size).reduce((t,x)=>t+x.n,0);return n?s.pax/n:0;};
+  const rows=[["Passagers transportés",S=>S.pax,v=>String(v)],["Hommes (% des passagers)",S=>ph(S),v=>v+" %"],["Femmes (% des passagers)",S=>S.pax?100-ph(S):0,v=>v+" %"],["Taille moyenne du groupe",grp,v=>v?v.toFixed(1).replace(".",","):"–"]]
+    .concat(["r","t","b"].map(k=>[TYPES[k]+" (% des courses)",S=>pc(S.type,k,S),v=>v+" %"]))
+    .concat(["1","2","3","4","5"].map(k=>["Âge "+ageLbl(k)+" (%)",S=>pc(S.age,k,S),v=>v+" %"]));
+  return rows.map(([l,f,fmt])=>({l,a:f(A.s),b:B?f(B.s):null,fmt}));}
+function persoYearCard(A,B){if(!A.s.n)return "";const R=persoYearRows(A,B);
+  return '<div class="card vi"><div class="label">Clientèle · '+A.y+(B?' comparé à '+B.y:'')+'</div><div class="mini">'+R.map(x=>'<div class="r"><span>'+esc(x.l)+(B?'<small class="muted"> · '+esc(x.fmt(x.b))+' en '+B.y+'</small>':'')+'</span><span>'+esc(x.fmt(x.a))+(B&&/%/.test(x.fmt(1))&&x.b!=null?' <span class="evo">'+((x.a-x.b)>0?"+":"")+(x.a-x.b)+' pt</span>':(B?' '+evo(x.a,x.b):''))+'</span></div>').join("")+'</div>'+
+    (B?'<div class="note">« pt » : écart en points de pourcentage par rapport à '+B.y+'.</div>':'')+'</div>';}
+function persoYearPdf(doc,base,A,B){if(!A.s.n)return;const R=persoYearRows(A,B);
+  doc.autoTable(Object.assign({},base,{startY:doc.lastAutoTable.finalY+8,head:[["Clientèle",A.y].concat(B?[B.y,"Écart"]:[])],
+    body:R.map(x=>[x.l,x.fmt(x.a)].concat(B?[x.fmt(x.b),/%/.test(x.fmt(1))?((x.a-x.b)>0?"+":"")+(x.a-x.b)+" pt":evoTxt(x.a,x.b)]:[])),columnStyles:{1:{halign:"right"},2:{halign:"right"},3:{halign:"right"}}}));}
+/* ---------- récap annuel envoyé tout seul le 1er janvier ---------- */
+let amRecapBusy=false;
+async function amSendRecap(y){if(amRecapBusy||!amOn()||!navigator.onLine)return;amRecapBusy=true;
+  try{const X=await recapFiles(y,{});let files=[];for(const f of X.P.files)files.push({name:f.name,type:f.type,b64:await blobB64(f.blob)});
+    if(files.reduce((t,f)=>t+f.b64.length*.75,0)>18e6)files=files.filter(f=>/\.(pdf|xlsx|csv)$/.test(f.name));
+    const r=await amPost({to:profile.email,subject:"Taxi N°"+(profile.lic||"")+" · Récapitulatif annuel "+y,body:mailText(X.R,X.rides).replace(/\n\nLignes :[\s\S]*$/,"")+"\n\nLe détail de toutes les courses est dans le PDF et l’Excel joints.",files});
+    if(r.ok){settings.recapMail=settings.recapMail||{};settings.recapMail[y]=Date.now();save("settings");toast("Récapitulatif "+y+" envoyé par email");}}
+  catch(e){console.error(e);}finally{amRecapBusy=false;}}
 
 /* ================= thème, installation ================= */
 function applyTheme(){const t=settings.theme==="light"?"light":"dark";document.documentElement.setAttribute("data-theme",t);
@@ -2426,7 +2604,7 @@ $("instCopy").onclick=()=>copyText(appUrl(),"Lien copié");
 $("instShare").onclick=async()=>{const url=appUrl();if(navigator.share){try{await navigator.share({title:"Archiv",text:"Archiv · l’appli de statistiques pour les taxis de Monaco. Ouvre ce lien puis « Sur l’écran d’accueil » :",url});}catch(e){}}else copyText(url,"Lien copié");};
 $("instBanner").onclick=openInstall;$("wInstallBtn").onclick=openInstall;
 $("bkBanner").onclick=openBackup;
-function renderBanners(){renderResaBanner();
+function renderBanners(){renderResaBanner();checkRecap();
   $("bkBanner").hidden=!(profile&&!locked&&needBackup());
   if(!$("bkBanner").hidden){$("bkBannerTx").textContent=settings.lastBackup?"Sauvegarde de la semaine à faire · dernière le "+fmtD(new Date(settings.lastBackup)):"Fais ta première sauvegarde (iCloud / Drive)";}
   $("instBanner").hidden=!(profile&&!locked&&(isIOS||isAndroid)&&!standalone()&&!inClaude());}
