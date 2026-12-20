@@ -892,6 +892,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
   <button class="btn dng" id="rsGo" type="button">Remplacer mes données par cette sauvegarde</button>
 </div></div>
 <input id="rsFile" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+<input id="logoFile" type="file" accept="image/*" hidden>
 
 <div class="sheet" id="codeSheet" hidden><div class="pane">
   <div class="row2"><h2>Code de verrouillage</h2><button class="btn sec sm" data-close>Fermer</button></div>
@@ -977,7 +978,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
 "use strict";
 /* ================= ARCHIV · noyau ================= */
 const PERSO=true; // remplacé par true pour la version perso
-const APPV="1.5.0";
+const APPV="1.5.1";
 const CONTACT="Noaro.taxi@gmail.com";
 const APP_URL_DEFAULT=PERSO?"https://adminarcher.github.io/archiv-perso/":"https://adminarcher.github.io/archiv/";
 const APP_NAME=PERSO?"Archiv Perso":"Archiv";
@@ -2666,10 +2667,13 @@ function buildGinvPdf(G){
   return doc.output("blob");}
 
 /* ---------- logo ---------- */
-function pickLogo(){const i=document.createElement("input");i.type="file";i.accept="image/png,image/jpeg,image/webp";
-  i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;try{const im=await loadImg(f);const s=Math.min(1,600/im.width,300/im.height);const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
+function pickLogo(){$("logoFile").value="";$("logoFile").click();}
+$("logoFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  let L=null;try{L=await loadImg(f);}catch(x){toast("Image illisible : choisis un PNG ou un JPG");return;}
+  try{const im=L.im;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;const s=Math.min(1,600/w,300/h);const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
     const png=f.type==="image/png"||f.type==="image/webp";const x=c.getContext("2d");if(!png){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);}x.drawImage(im,0,0,c.width,c.height);
-    const url=c.toDataURL(png?"image/png":"image/jpeg",.9);if(!LS.set("logo",url))return;logo=url;setFac({useLogo:true});renderSet();toast("Logo enregistré");}catch(e){toast("Image illisible");}};i.click();}
+    const url=c.toDataURL(png?"image/png":"image/jpeg",.9);if(!LS.set("logo",url))return;logo=url;setFac({useLogo:true});renderSet();toast("Logo enregistré");}
+  catch(x){toast("Image illisible : choisis un PNG ou un JPG");}finally{URL.revokeObjectURL(L.u);}});
 
 /* ================= ANNÉES : comparaison d'une année sur l'autre, récapitulatif annuel ================= */
 let yrSel=null,clYear=null;
