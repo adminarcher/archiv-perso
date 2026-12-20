@@ -31,12 +31,17 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);pad
 .en{display:block;font-size:2.2cqw;color:#8A8D95;font-style:italic;letter-spacing:.01em;font-family:var(--f-body)}
 .lb .en{display:inline;font-size:2cqw;letter-spacing:.05em;text-transform:none;font-weight:600;margin-left:1cqw}
 .ln>span:last-child{font-family:var(--f-num);font-size:3.9cqw;font-variant-numeric:tabular-nums}
+.ln>span:last-child,.tva>span:last-child{white-space:nowrap;flex:none}.tva>span:last-child{padding-left:2cqw}
 .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;padding-top:1cqw}
 .total .l{font-size:2.5cqw;font-weight:800;letter-spacing:.18em;text-transform:uppercase;line-height:1.2}
 .total .l .en{display:block;font-size:2.1cqw;letter-spacing:.04em;text-transform:none;font-weight:600}
 .total .v{font-family:var(--f-num);font-weight:700;font-size:7.4cqw;line-height:1;color:#8F7300}
 .tva{display:flex;justify-content:space-between;align-items:center;font-size:2.6cqw;line-height:1.2;color:#6B6E76;padding-top:.8cqw}
 .dense .ln{padding:.25cqw 0}.dense .en{display:inline;margin-left:1.2cqw;font-size:2cqw}.dense .trip{margin:1.2cqw 0 .8cqw}.dense .total .v{font-size:6.6cqw}
+.ctc{display:flex;flex-direction:column;gap:.3cqw;padding-top:1.1cqw;font-size:2.55cqw;line-height:1.25;color:#3B3D43}
+.ctc a{color:inherit;text-decoration:none;font-weight:700}
+.ctc .en{display:inline;font-size:2cqw;margin-left:1cqw}
+.top .pn{font-size:2.8cqw;font-weight:600;color:#55585F;margin-top:.6cqw}
 .thanks{text-align:center;font-size:2.6cqw;color:#8E4B92;font-weight:600;padding-top:1.3cqw;letter-spacing:.02em}
 .actions{max-width:440px;margin:16px auto 0;display:flex;flex-direction:column;gap:8px}
 .btn{border:0;border-radius:14px;padding:14px;font-family:var(--f-num);font-size:1.2rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(100deg,#C6A206,#ECC600 55%,#FAD200);color:#1A1608;cursor:pointer}
@@ -58,13 +63,16 @@ else{
   const d=new Date(F.d);const tva=F.tot-F.tot/1.1;
   const EN=t=>/^d[ée]pose/i.test(t)?"Intermediate stop"+(t.match(/\(.*\)/)?" "+t.match(/\(.*\)/)[0]:""):/^aller/i.test(t)?"Return trip":/^attente/i.test(t)?"Waiting / traffic":/^prix de base/i.test(t)?"Base fare":"";
   const lines=[["Prix de base",F.b]];if(F.w)lines.push(["Attente / trafic",F.w]);(F.i||[]).forEach(x=>lines.push([x[0]||"Dépose intermédiaire",x[1]]));
-  R.innerHTML='<div class="inv'+(lines.length>4?' dense':'')+'"><img class="bg" src="img/facture-fond.jpg" alt=""><div class="panel">'+
-    '<div class="top"><div><div class="k">Facture · Invoice</div><div class="taxi">Taxi N°'+esc(F.n)+'</div></div><div class="meta">N° / No. <b>'+esc(F.no)+'</b>'+d.toLocaleDateString("fr-FR")+' · '+String(d.getHours()).padStart(2,"0")+'h'+String(d.getMinutes()).padStart(2,"0")+'</div></div>'+
+  const extra=(F.tl?1:0)+(F.ct?1:0);
+  R.innerHTML='<div class="inv'+(lines.length+extra>4?' dense':'')+'"><img class="bg" src="img/facture-fond.jpg" alt=""><div class="panel">'+
+    '<div class="top"><div><div class="k">Facture · Invoice</div><div class="taxi">Taxi N°'+esc(F.n)+'</div>'+(F.pn?'<div class="pn">'+esc(F.pn)+'</div>':'')+'</div><div class="meta">N° / No. <b>'+esc(F.no)+'</b>'+d.toLocaleDateString("fr-FR")+' · '+String(d.getHours()).padStart(2,"0")+'h'+String(d.getMinutes()).padStart(2,"0")+'</div></div>'+
     '<div class="trip"><span class="dot"></span><span><div class="lb">Départ<span class="en">Departure</span></div><div class="pl">'+esc(F.f)+'</div></span><span class="bar"></span><span></span>'+
     '<span class="dot end"></span><span><div class="lb">Arrivée<span class="en">Arrival</span></div><div class="pl">'+esc(F.t)+'</div></span></div>'+
     '<div class="lines">'+lines.map(l=>'<div class="ln"><span>'+esc(l[0])+'<span class="en">'+esc(EN(l[0]))+'</span></span><span>'+eur(l[1])+'</span></div>').join("")+'</div>'+
     '<div class="total"><span class="l">Total TTC<span class="en">Total incl. VAT</span></span><span class="v">'+eur(F.tot)+'</span></div>'+
     '<div class="tva"><span>dont TVA 10 % (transport de personnes)<span class="en">incl. 10% VAT (passenger transport)</span></span><span>'+eur(tva)+'</span></div>'+
+    ((F.tl||F.ct)?'<div class="ctc">'+(F.tl?'<span>Votre chauffeur<span class="en">Your driver</span> : '+(F.pn?esc(F.pn)+' · ':'')+'<a href="tel:'+esc(String(F.tl).replace(/[^\d+]/g,""))+'">'+esc(F.tl)+'</a></span>':'')+
+      (F.ct?'<span>Centrale Taxis Monaco<span class="en">Taxi booking</span> : <a href="tel:'+esc(String(F.ct).replace(/[^\d+]/g,""))+'">'+esc(F.ct)+'</a></span>':'')+'</div>':'')+
     '<div class="thanks">Merci pour votre confiance · Thank you for your trust</div></div></div>'+
     '<div class="actions"><button class="btn" onclick="window.print()">Enregistrer en PDF / imprimer</button></div>';
   document.title="Facture "+F.no+" · Taxi N°"+F.n+" Monaco";}

@@ -446,6 +446,23 @@ a.btn{text-decoration:none;text-align:center;display:inline-flex;align-items:cen
 .ride .acts{display:flex;align-items:center;gap:2px}
 .ride .ib{border:1px solid var(--gold-line);background:transparent;color:var(--gold);border-radius:8px;padding:5px 8px;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
 .ride .ib.done{background:var(--gold-bg)}
+.ride .acts{display:grid;grid-template-columns:auto auto;gap:4px;align-items:center}.ride .acts .ib{grid-column:1;text-align:center}.ride .acts .x{grid-column:2;grid-row:1/3}
+.ride .ln b{white-space:nowrap}
+.ride .ib.lkb{border-color:var(--violet-line,var(--line));color:var(--violet)}.ride .ib.lkb.done{background:var(--violet-bg,transparent)}
+.crow .cv .ea.neg{color:var(--violet)}
+.kpis2{display:grid;gap:8px}
+.orow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.gvit{border:1px solid var(--line-soft);border-radius:12px;background:var(--deep);overflow:hidden}
+.gvit.on{border-color:var(--gold-line)}
+.gvsel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px;border:0;background:transparent;color:var(--fg);text-align:left}
+.gvsel .pa{font-family:var(--f-num);font-size:1.15rem;font-weight:600}
+.ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:transparent}
+.gvsel[aria-pressed="true"] .ck{background:var(--grad);border-color:transparent;color:var(--on-gold)}
+.gvbody{display:flex;flex-direction:column;gap:8px;padding:0 10px 12px}
+.gvauto{font-size:.85rem;color:var(--muted)}
+.logoprev{display:flex;align-items:center;gap:12px}
+.logoprev .lg{width:120px;height:60px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px dashed var(--line);color:#888;font-size:.75rem;text-align:center;flex:none}
+.logoprev .lg img{max-width:100%;max-height:100%;object-fit:contain}
 .details{display:flex;flex-direction:column;gap:7px}
 .trow{display:grid;gap:6px}
 .trow.pax{grid-template-columns:1fr 1fr 1.25fr}
@@ -781,6 +798,8 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
   <button class="btn dng" id="soDel" type="button" hidden>Supprimer cette année</button>
 </div></div>
 
+<div class="sheet" id="lkSheet" hidden><div class="pane" id="lkPane"></div></div>
+
 <div class="sheet" id="clSheet" hidden><div class="pane">
   <div class="row2"><h2 id="clTitle">Nouveau client</h2><button class="btn sec sm" data-close>Fermer</button></div>
   <div class="two"><label class="field"><span>Nom</span><input class="tagin" id="clNom" autocapitalize="words"></label><label class="field"><span>Prénom</span><input class="tagin" id="clPrenom" autocapitalize="words"></label></div>
@@ -789,11 +808,18 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
   <div class="field"><span>Paiement</span><div class="seg2" id="clMode"><button type="button" data-m="direct" aria-pressed="true">Paie directement</button><button type="button" data-m="compte" aria-pressed="false">En compte</button></div></div>
   <div class="note" id="clModeNote"></div>
   <input class="tagin" id="clNote" placeholder="Note (facultatif) : code porte, habitudes…">
+  <div class="sub">Facturation (pour les factures client)</div>
+  <input class="tagin" id="clRs" placeholder="Société / raison sociale (facultatif)">
+  <input class="tagin" id="clFadr" placeholder="Adresse de facturation">
+  <input class="tagin" id="clFemail" type="email" inputmode="email" placeholder="Email de facturation (facultatif)">
   <button class="savebtn" id="clSave" type="button"><span class="sl">Enregistrer</span><span class="sr" id="clSaveR"></span></button>
   <button class="btn dng" id="clDel" type="button" hidden>Supprimer ce client</button>
 </div></div>
 
 <div class="sheet" id="cfSheet" hidden><div class="pane" id="cfPane"></div></div>
+<div class="sheet" id="owSheet" hidden><div class="pane" id="owPane"></div></div>
+<div class="sheet" id="gvSheet" hidden><div class="pane" id="gvPane"></div></div>
+<div class="sheet" id="giSheet" hidden><div class="pane" id="giPane"></div></div>
 
 <div class="sheet" id="rsvSheet" hidden><div class="pane">
   <div class="row2"><h2 id="rvTitle">Réservation</h2><button class="btn sec sm" data-close>Fermer</button></div>
@@ -951,7 +977,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
 "use strict";
 /* ================= ARCHIV · noyau ================= */
 const PERSO=true; // remplacé par true pour la version perso
-const APPV="1.4.0";
+const APPV="1.5.0";
 const CONTACT="Noaro.taxi@gmail.com";
 const APP_URL_DEFAULT=PERSO?"https://adminarcher.github.io/archiv-perso/":"https://adminarcher.github.io/archiv/";
 const APP_NAME=PERSO?"Archiv Perso":"Archiv";
@@ -997,8 +1023,11 @@ let station=LS.get("station",{});
 let clients=LS.get("clients",[]);   // [{id,nom,prenom,tel,adr,mode,note}]
 let partners=LS.get("partners",[]); // [{id,nom,lic,tel}]
 let resas=LS.get("resas",[]);       // [{id,cl,dt,from,to,by,byFree,note,st,ride}]
-const DATAKEYS=["days","shifts","tags","fixed","social","exps","station","clients","partners","resas"];
-function save(...keys){const all={profile,settings,days,shifts,tags,fixed,social,exps,station,clients,partners,resas};(keys.length?keys:Object.keys(all)).forEach(k=>LS.set(k,all[k]));}
+let owes=LS.get("owes",[]);         // courses confiées : [{id,pk,d,t,a,dest,cl,cln,op,np,pp,gi}]
+let ginvs=LS.get("ginvs",[]);       // factures client groupées
+let logo=LS.get("logo",null);       // logo des factures (dataURL)
+const DATAKEYS=["days","shifts","tags","fixed","social","exps","station","clients","partners","resas","owes","ginvs"];
+function save(...keys){const all={profile,settings,days,shifts,tags,fixed,social,exps,station,clients,partners,resas,owes,ginvs};(keys.length?keys:Object.keys(all)).forEach(k=>LS.set(k,all[k]));}
 function own(o){return o?JSON.parse(JSON.stringify(o)):o;}
 
 /* fichiers des factures : IndexedDB */
@@ -1226,10 +1255,11 @@ function renderDay(){
   const L=$("todayList");L.innerHTML="";const rides=all.slice().reverse();
   if(!rides.length){L.innerHTML='<div class="empty">Aucune course pour l’instant.</div>';return;}
   for(const r of rides){const k=r.d;const row=document.createElement("div");row.className="ride"+(r.x?" ann":"");
-    row.innerHTML='<span class="ln"><b></b><small></small></span><span class="acts">'+(r.x?'':'<button class="ib'+(r.inv?' done':'')+'" type="button" aria-label="Facture">'+(r.inv?'Facture ✓':'Facture')+'</button>')+'<button class="x" aria-label="Supprimer cette course">×</button></span>';
-    const ib=row.querySelector(".ib");if(ib)ib.onclick=()=>{$("daySheet").hidden=true;if(r.inv)showInvQr(k,r.id);else openInvoice(k,r.id);};
+    row.innerHTML='<span class="ln"><b></b><small></small></span><span class="acts"><button class="ib lkb'+(r.cl||r.ptk?' done':'')+'" type="button" data-lk aria-label="Relier à un client ou un partenaire">'+(r.cl||r.ptk?'Lié ✓':'Lier')+'</button>'+(r.x?'':'<button class="ib'+(r.inv?' done':'')+'" type="button" aria-label="Facture">'+(r.inv?'Facture ✓':'Facture')+'</button>')+'<button class="x" aria-label="Supprimer cette course">×</button></span>';
+    row.querySelector("[data-lk]").onclick=()=>openLink(k,r.id);
+    const ib=row.querySelector(".ib:not([data-lk])");if(ib)ib.onclick=()=>{$("daySheet").hidden=true;if(r.inv)showInvQr(k,r.id);else openInvoice(k,r.id);};
     const B=row.querySelector("b");B.textContent=eur(r.a,true)+" · "+hh(r.t);if(r.v){const v=document.createElement("span");v.className="vb";v.textContent="VAN";B.appendChild(v);}
-    row.querySelector("small").innerHTML=(r.x?"<em>Course annulée · "+annSrc(r)+"</em>":(r.dur?r.dur+" min · ":"")+"<em>"+esc(destOf(r))+"</em>")+(r.cl?" · "+esc(r.cln||"client")+(r.np?" (en compte)":""):"");
+    row.querySelector("small").innerHTML=(r.x?"<em>Course annulée · "+annSrc(r)+"</em>":(r.dur?r.dur+" min · ":"")+"<em>"+esc(destOf(r))+"</em>")+(r.cl?" · "+esc(r.cln||"client")+(r.np?" (en compte)":""):"")+(r.ptk?" · via "+esc(ptName(r.ptk))+(r.npt?" (à encaisser)":""):"");
     const btn=row.querySelector(".x");
     btn.onclick=()=>{if(btn.dataset.armed){days[k]=(days[k]||[]).filter(z=>z.id!==r.id);if(!days[k].length)delete days[k];save("days");renderAll();toast("Course supprimée");}
       else{btn.dataset.armed="1";btn.textContent="Suppr. ?";btn.style.color="var(--red)";setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent="×";btn.style.color="";}},3000);}};
@@ -1937,7 +1967,7 @@ function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.on
 function b64Blob(s,type){const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type});}
 async function buildBackup(withFiles){
   const o={app:"ARCHIV",format:1,version:APPV,kind:withFiles?"full":"data",created:new Date().toISOString(),
-    profile,settings:Object.assign({},settings,{lock:null}),days,shifts,tags,fixed,social,exps,station,clients,partners,resas};
+    profile,settings:Object.assign({},settings,{lock:null}),days,shifts,tags,fixed,social,exps,station,clients,partners,resas,owes,ginvs,logo};
   if(withFiles){o.files={};for(const m of Object.keys(exps))for(const e of exps[m]||[]){if(!e.file)continue;let v=null;try{v=await IDB.get(e.id);}catch(x){}
     if(v&&v.blob)o.files[e.id]={type:v.type||v.blob.type,name:v.name||"",b64:await blobB64(v.blob)};}}
   return JSON.stringify(o);}
@@ -1983,7 +2013,8 @@ async function applyRestore(o){
     for(const id of Object.keys(o.files||{})){const f=o.files[id];try{await IDB.put(id,{blob:b64Blob(f.b64,f.type),type:f.type,name:f.name});}catch(e){}}}
   profile=o.profile||profile;settings=Object.assign(defSettings(),o.settings||{});settings.lock=keepLock;settings.theme=(o.settings&&o.settings.theme)||keepTheme;
   settings.lastBackup=o.kind==="data"?settings.lastBackup:(o.created?new Date(o.created).getTime():Date.now());if(!settings.setupAt)settings.setupAt=Date.now();
-  days=o.days||{};shifts=o.shifts||{};tags=o.tags||{};fixed=o.fixed||{items:[]};social=o.social||{};exps=o.exps||{};station=o.station||{};clients=o.clients||[];partners=o.partners||[];resas=o.resas||[];
+  days=o.days||{};shifts=o.shifts||{};tags=o.tags||{};fixed=o.fixed||{items:[]};social=o.social||{};exps=o.exps||{};station=o.station||{};clients=o.clients||[];partners=o.partners||[];resas=o.resas||[];owes=o.owes||[];ginvs=o.ginvs||[];
+  if(o.logo!==undefined){logo=o.logo||null;if(logo)LS.set("logo",logo);else LS.del("logo");}
   save();applyTheme();}
 
 /* ================= clients perso, réservations, taxis partenaires ================= */
@@ -2001,7 +2032,7 @@ function byTel(R){if(R.by&&R.by.startsWith("p:")){const p=partById(R.by.slice(2)
 function rDate(R){return new Date(R.dt);}
 function fmtWhen(R){const d=rDate(R);const today=dayKey(new Date()),tom=dayKey(new Date(Date.now()+864e5));const k=dayKey(d);
   const j=k===today?"Aujourd’hui":k===tom?"Demain":d.toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"});return j+" · "+hh(hm(d));}
-function unpaidOf(clId){return allRides().filter(r=>r.np&&(!clId||r.cl===clId));}
+function unpaidOf(clId){return allRides().filter(r=>r.np&&(!clId||r.cl===clId)).concat(owes.filter(o=>o.np&&o.cl&&(!clId||o.cl===clId)).map(o=>Object.assign({ow:1},o)));}
 function setRide(d,id,patch){const arr=days[d]||[];const r=arr.find(x=>x.id===id);if(!r)return;Object.keys(patch).forEach(k=>{if(patch[k]==null)delete r[k];else r[k]=patch[k];});save("days");}
 function telHref(t){return "tel:"+String(t||"").replace(/[^\d+]/g,"");}
 
@@ -2023,6 +2054,7 @@ function resaCard(R){const now=Date.now();const t=rDate(R).getTime();const mine=
   if(R.st==="prevue"&&!mine&&byTel(R))h+='<a class="btn vio sm" href="'+esc(telHref(byTel(R)))+'">Appeler le collègue</a>';
   if(R.st==="prevue"&&t>now-36e5)h+='<button class="btn sec sm" type="button" data-cal="'+R.id+'">Calendrier</button>';
   if(R.st==="prevue"&&mine&&t<now-36e5)h+='<button class="btn sec sm" type="button" data-rx="'+R.id+'">Annulée</button>';
+  if(!mine&&R.by&&R.by.startsWith("p:")&&t<now+36e5&&R.st!=="annulee"&&!owes.some(o=>o.rs===R.id))h+='<button class="btn sec sm" type="button" data-ow="'+R.id+'">Je lui dois…</button>';
   h+='<button class="btn sec sm" type="button" '+(R.kind==="recu"?'data-rc':'data-rv')+'="'+R.id+'">Modifier</button></div></div>';return h;}
 function resaListHtml(){const now=Date.now();const today=dayKey(new Date());
   const sorted=resas.slice().sort((a,b)=>a.dt<b.dt?-1:1);
@@ -2053,19 +2085,22 @@ function cliListHtml(){const U=unpaidOf();const tot=U.reduce((t,r)=>t+(+r.a||0),
       (c.mode==="compte"?'<span class="badge vi">En compte</span>':'<span class="badge">Direct</span>')+(s?'<span class="ea">'+esc(eur(s))+'</span>':'')+'</span></button>';}).join("")+'</div>';
   return h;}
 function partListHtml(){let h='<button class="newexp" id="ptNew" type="button">＋ Nouveau taxi partenaire</button>';
-  {const O=owedOf();const tot=O.reduce((t,r)=>t+(+r.a||0),0);if(O.length)h+='<div class="kpi" style="border-color:var(--red-line)"><span class="n" style="color:var(--red-fg)">'+esc(eur(tot,true))+'</span><span class="l">À encaisser auprès des collègues · '+plural(O.length,"course")+'</span></div>';
-    const free=[...new Set(O.filter(r=>r.ptk&&r.ptk.startsWith("f:")).map(r=>r.ptk))];
-    if(free.length)h+='<div class="list">'+free.map(k=>{const L=O.filter(r=>r.ptk===k);return '<button class="crow" type="button" data-pk="'+esc(k)+'"><span class="cn">'+esc(k.slice(2))+'<small>collègue sans fiche</small></span><span class="cv"><span class="ea">'+esc(eur(L.reduce((t,r)=>t+(+r.a||0),0)))+'</span></span></button>';}).join("")+'</div>';}
-  if(!partners.length)return h+'<div class="empty">Aucun partenaire. Ajoute les collègues à qui tu confies des réservations : tu pourras les choisir dans la liste lors d’une réservation.</div>';
+  {const O=owedOf();const tot=sumA(O);const W=owesOf(null,true);const totW=sumA(W);
+    if(O.length||W.length)h+='<div class="kpis2">'+(O.length?'<div class="kpi" style="border-color:var(--red-line)"><span class="n" style="color:var(--red-fg)">'+esc(eur(tot,true))+'</span><span class="l">À encaisser auprès des collègues · '+plural(O.length,"course")+'</span></div>':'')+
+      (W.length?'<div class="kpi"><span class="n">'+esc(eur(totW,true))+'</span><span class="l">À reverser aux collègues · '+plural(W.length,"course")+'</span></div>':'')+'</div>';
+    const free=ptFreeKeys().filter(k=>{const B=ptBalance(k);return B.in||B.out;});
+    if(free.length)h+='<div class="list">'+free.map(k=>{const B=ptBalance(k);return '<button class="crow" type="button" data-pk="'+esc(k)+'"><span class="cn">'+esc(k.slice(2))+'<small>collègue sans fiche · '+esc(netTxt(B))+'</small></span><span class="cv">'+(Math.abs(B.net)>0.004?'<span class="ea'+(B.net<0?' neg':'')+'">'+esc((B.net<0?"−":"")+eur(Math.abs(B.net)))+'</span>':'')+'</span></button>';}).join("")+'</div>';}
+  if(!partners.length)return h+'<div class="empty">Aucun partenaire. Ajoute les collègues avec qui tu t’échanges des courses : tu suivras ce qu’ils te doivent et ce que tu leur dois.</div>';
   const L=partners.slice().sort((a,b)=>(a.nom||"").localeCompare(b.nom||"","fr"));
-  h+='<div class="list">'+L.map(p=>{const n=resas.filter(R=>R.by==="p:"+p.id).length;
-    const o=owedOf("p:"+p.id).reduce((t,r)=>t+(+r.a||0),0);
-    return '<button class="crow" type="button" data-pf="'+p.id+'"><span class="cn">'+esc(p.nom)+'<small>'+esc([p.lic?"Licence n°"+p.lic:"",p.tel].filter(Boolean).join(" · "))+'</small></span><span class="cv"><span class="badge vi">'+plural(n,"confiée")+'</span>'+(o?'<span class="ea">'+esc(eur(o))+'</span>':'')+'</span></button>';}).join("")+'</div>';
+  h+='<div class="list">'+L.map(p=>{const n=resas.filter(R=>R.by==="p:"+p.id).length;const B=ptBalance("p:"+p.id);
+    return '<button class="crow" type="button" data-pf="'+p.id+'"><span class="cn">'+esc(p.nom)+'<small>'+esc([p.lic?"Licence n°"+p.lic:"",p.tel,(B.in||B.out)?netTxt(B):""].filter(Boolean).join(" · "))+'</small></span><span class="cv"><span class="badge vi">'+plural(n,"confiée")+'</span>'+(Math.abs(B.net)>0.004?'<span class="ea'+(B.net<0?' neg':'')+'">'+esc((B.net<0?"−":"")+eur(Math.abs(B.net)))+'</span>':'')+'</span></button>';}).join("")+'</div>';
+  h+='<div class="note">Montant à droite : solde net avec le collègue. En rouge, ce qu’il te doit ; précédé de « − », ce que tu lui dois.</div>';
   return h;}
 $("cliBody").addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;
   if(t.id==="rvNew")return openResa(null);if(t.id==="rcNew")return openRecu(null);if(t.dataset.rc)return openRecu(resas.find(R=>R.id===t.dataset.rc));if(t.id==="clNew")return openClient(null);if(t.id==="ptNew")return openPart(null);
   if(t.dataset.go)return launchResa(t.dataset.go);if(t.dataset.cal)return addToCal(resas.find(R=>R.id===t.dataset.cal));
   if(t.dataset.rv)return openResa(resas.find(R=>R.id===t.dataset.rv));
+  if(t.dataset.ow){const R=resas.find(x=>x.id===t.dataset.ow);if(R){const d=rDate(R);openOwe({pk:R.by,cl:R.cl&&cliById(R.cl)?R.cl:"",cname:R.cl?"":resaCliName(R),d:dayKey(d),t:hm(d),dest:[R.from,R.to].filter(Boolean).join(" → "),rs:R.id});}return;}
   if(t.dataset.rx){armBtn(t,"Confirmer ?",()=>{const R=resas.find(x=>x.id===t.dataset.rx);if(R){R.st="annulee";save("resas");renderCli();renderBanners();toast("Réservation marquée annulée");}});return;}
   if(t.dataset.cf)return openFiche(t.dataset.cf);if(t.dataset.pt)return openPart(partById(t.dataset.pt));if(t.dataset.pf)return openPartFiche("p:"+t.dataset.pf);if(t.dataset.pk)return openPartFiche(t.dataset.pk);});
 $("cliBody").addEventListener("input",e=>{if(e.target.id!=="clSearch")return;const q=norm(e.target.value);document.querySelectorAll("#clList .crow").forEach(r=>r.hidden=!!q&&!r.dataset.q.includes(q));});
@@ -2074,7 +2109,7 @@ $("cliBody").addEventListener("input",e=>{if(e.target.id!=="clSearch")return;con
 let clEdit=null,clMode="direct",clAfter=null;
 function openClient(c,after){clEdit=c||null;clAfter=after||null;clMode=c?c.mode||"direct":"direct";
   $("clTitle").textContent=c?"Modifier le client":"Nouveau client";
-  $("clNom").value=c?c.nom||"":"";$("clPrenom").value=c?c.prenom||"":"";$("clTel").value=c?c.tel||"":"";$("clAdr").value=c?c.adr||"":"";$("clNote").value=c?c.note||"":"";
+  $("clNom").value=c?c.nom||"":"";$("clPrenom").value=c?c.prenom||"":"";$("clTel").value=c?c.tel||"":"";$("clAdr").value=c?c.adr||"":"";$("clNote").value=c?c.note||"":"";$("clRs").value=c?c.rs||"":"";$("clFadr").value=c?c.fadr||"":"";$("clFemail").value=c?c.femail||"":"";
   $("clDel").hidden=!c;$("clDel").classList.remove("armed");$("clDel").textContent="Supprimer ce client";renderClForm();$("clSheet").hidden=false;}
 function renderClForm(){$("clMode").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===clMode)));
   $("clModeNote").textContent=clMode==="compte"?"Les courses de ce client seront marquées « à encaisser » jusqu’à ce que tu les indiques payées.":"Le client paie à chaque course.";
@@ -2082,7 +2117,8 @@ function renderClForm(){$("clMode").querySelectorAll("button").forEach(b=>b.setA
 ["clNom","clPrenom"].forEach(id=>$(id).addEventListener("input",renderClForm));
 $("clMode").querySelectorAll("button").forEach(b=>b.onclick=()=>{clMode=b.dataset.m;renderClForm();});
 $("clSave").onclick=()=>{if($("clSave").disabled)return;
-  const rec={id:clEdit?clEdit.id:uid("cl"),nom:$("clNom").value.trim(),prenom:$("clPrenom").value.trim(),tel:$("clTel").value.trim(),adr:$("clAdr").value.trim(),mode:clMode,note:$("clNote").value.trim()};
+  const rec={id:clEdit?clEdit.id:uid("cl"),nom:$("clNom").value.trim(),prenom:$("clPrenom").value.trim(),tel:$("clTel").value.trim(),adr:$("clAdr").value.trim(),mode:clMode,note:$("clNote").value.trim(),rs:$("clRs").value.trim(),fadr:$("clFadr").value.trim(),femail:$("clFemail").value.trim()};
+  ["rs","fadr","femail"].forEach(k=>{if(!rec[k])delete rec[k];});
   if(clEdit&&clEdit.mode==="compte"&&clMode==="direct"&&unpaidOf(rec.id).length)toast("Attention : des courses restent à encaisser pour ce client");
   clients=clients.filter(c=>c.id!==rec.id).concat([rec]);save("clients");$("clSheet").hidden=true;toast("Client enregistré");
   const cb=clAfter;clAfter=null;if(cb)cb(rec);else{renderCli();openFiche(rec.id);}};
@@ -2094,23 +2130,29 @@ function openFiche(id){const c=cliById(id);if(!c)return;const P=$("cfPane");
   const nxt=resas.filter(R=>R.cl===id&&R.st==="prevue").sort((a,b)=>a.dt<b.dt?-1:1);
   let h='<div class="row2"><h2>'+esc(cliName(c))+'</h2><button class="btn sec sm" data-close>Fermer</button></div>'+
     '<div class="row2" style="justify-content:flex-start">'+(c.mode==="compte"?'<span class="badge vi">En compte</span>':'<span class="badge">Paie directement</span>')+'</div>'+
-    '<div class="mini">'+(c.tel?'<div class="r"><span>Téléphone</span><span>'+esc(c.tel)+'</span></div>':'')+(c.adr?'<div class="r"><span>Adresse</span><span style="text-align:right">'+esc(c.adr)+'</span></div>':'')+(c.note?'<div class="r"><span>Note</span><span style="text-align:right">'+esc(c.note)+'</span></div>':'')+'</div>'+
+    '<div class="mini">'+(c.tel?'<div class="r"><span>Téléphone</span><span>'+esc(c.tel)+'</span></div>':'')+(c.rs?'<div class="r"><span>Société</span><span style="text-align:right">'+esc(c.rs)+'</span></div>':'')+(c.adr?'<div class="r"><span>Adresse</span><span style="text-align:right">'+esc(c.adr)+'</span></div>':'')+(c.fadr?'<div class="r"><span>Facturation</span><span style="text-align:right">'+esc(c.fadr)+'</span></div>':'')+(c.note?'<div class="r"><span>Note</span><span style="text-align:right">'+esc(c.note)+'</span></div>':'')+'</div>'+
     '<div class="row3">'+(c.tel?'<a class="btn sec sm" href="'+esc(telHref(c.tel))+'">Appeler</a>':'<span></span>')+'<button class="btn sec sm" type="button" id="cfEdit">Modifier</button></div>'+
     '<button class="btn pri" type="button" id="cfGo">Lancer une course maintenant</button>'+
     '<button class="btn vio" type="button" id="cfResa">Nouvelle réservation</button>';
   if(c.mode==="compte"||U.length){h+='<section class="card vi"><div class="label">À encaisser</div>';
     if(U.length)h+='<div class="sumline"><span class="note">'+plural(U.length,"course")+'</span><span class="v" style="color:var(--red-fg)">'+esc(eur(tot,true))+'</span></div><div class="list">'+U.map(r=>payRow(r)).join("")+'</div><button class="btn pri sm" type="button" id="cfPayAll">Tout marquer payé</button>';
     else h+='<div class="note">Rien à encaisser.</div>';
-    h+='<div class="note">Touche une course pour la marquer payée ou non payée.</div></section>';}
+    h+='<div class="note">Touche une course pour la marquer payée ou non payée. Si le client ne règle qu’une partie, touche seulement les courses réglées.</div>';
+    h+='<button class="btn vio" type="button" id="cfGroup">Faire une facture'+(U.length>1?' groupée':'')+'</button></section>';}
+  h+=ginvListHtml(id);
   if(nxt.length)h+='<section class="card"><div class="label">Réservations</div><div class="list">'+nxt.map(resaCard).join("")+'</div></section>';
   h+=cliYearsHtml(id);
   P.innerHTML=h;$("cfSheet").hidden=false;P.scrollTop=0;
   $("cfEdit").onclick=()=>openClient(c);$("cfGo").onclick=()=>{$("cfSheet").hidden=true;launchRide(c.id,null);};
   $("cfResa").onclick=()=>openResa(null,c.id);
-  if($("cfPayAll"))$("cfPayAll").onclick=()=>armBtn($("cfPayAll"),"Confirmer : "+eur(tot,true)+" payés",()=>{const td=dayKey(new Date());U.forEach(r=>setRide(r.d,r.id,{np:null,pp:td}));toast("Courses marquées payées");openFiche(id);renderCli();});}
+  if($("cfGroup"))$("cfGroup").onclick=()=>openGroup(c.id);
+  if($("cfPayAll"))$("cfPayAll").onclick=()=>armBtn($("cfPayAll"),"Confirmer : "+eur(tot,true)+" payés",()=>{const td=dayKey(new Date());U.forEach(r=>r.ow?setOwe(r.id,{np:null,pp:td}):setRide(r.d,r.id,{np:null,pp:td}));toast("Courses marquées payées");openFiche(id);renderCli();});}
 function payRow(r,hist){const paid=!r.np;const showPay=r.np||r.pp;
-  return '<button class="payrow" type="button" data-pay="'+esc(r.d+"|"+r.id)+'" aria-pressed="'+paid+'"'+(hist&&!showPay?' data-nopay="1"':'')+'><span class="rsub"><b>'+esc(fmtK(r.d))+' · '+hh(r.t)+'</b> · '+esc(r.x?"annulée":destOf(r))+(showPay?'<br>'+(paid?'payée'+(r.pp?' le '+esc(fmtK(r.pp)):''):'à encaisser'):'')+'</span><span class="pa">'+esc(eur(r.a,true))+'</span></button>';}
-$("cfPane").addEventListener("click",e=>{const b=e.target.closest("[data-pay]");if(b&&!b.dataset.nopay){const [d,id]=b.dataset.pay.split("|");const r=(days[d]||[]).find(x=>x.id===id);if(!r)return;
+  return '<button class="payrow" type="button" data-pay="'+esc((r.ow?"o":r.d)+"|"+r.id)+'" aria-pressed="'+paid+'"'+(hist&&!showPay?' data-nopay="1"':'')+'><span class="rsub"><b>'+esc(fmtK(r.d))+' · '+hh(r.t)+'</b> · '+esc(r.x?"annulée":destOf(r))+(r.ow?' · par '+esc(ptName(r.pk)):'')+(showPay?'<br>'+(paid?'payée'+(r.pp?' le '+esc(fmtK(r.pp)):''):'à encaisser')+(r.gi?' · facture '+esc(r.gi):''):'')+'</span><span class="pa">'+esc(eur(r.a,true))+'</span></button>';}
+$("cfPane").addEventListener("click",e=>{const g=e.target.closest("[data-gi]");if(g){openGinv(g.dataset.gi);return;}
+  const b=e.target.closest("[data-pay]");if(b&&!b.dataset.nopay){const [d,id]=b.dataset.pay.split("|");
+    if(d==="o"){const o=owes.find(x=>x.id===id);if(!o)return;if(o.np)setOwe(id,{np:null,pp:dayKey(new Date())});else setOwe(id,{np:1,pp:null});openFiche(o.cl);renderCli();return;}
+    const r=(days[d]||[]).find(x=>x.id===id);if(!r)return;
     if(r.np)setRide(d,id,{np:null,pp:dayKey(new Date())});else setRide(d,id,{np:1,pp:null});const c=r.cl;openFiche(c);renderCli();return;}
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.go){$("cfSheet").hidden=true;return launchResa(t.dataset.go);}if(t.dataset.cal)return addToCal(resas.find(R=>R.id===t.dataset.cal));if(t.dataset.rv)return openResa(resas.find(R=>R.id===t.dataset.rv));});
@@ -2187,7 +2229,8 @@ function renderPtForm(){const ok=$("ptNom").value.trim()||$("ptLic").value.trim(
 ["ptNom","ptLic"].forEach(id=>$(id).addEventListener("input",renderPtForm));
 $("ptSave").onclick=()=>{if($("ptSave").disabled)return;const rec={id:ptEdit?ptEdit.id:uid("pt"),nom:$("ptNom").value.trim()||("Licence "+$("ptLic").value.trim()),lic:$("ptLic").value.trim(),tel:$("ptTel").value.trim()};
   partners=partners.filter(p=>p.id!==rec.id).concat([rec]);save("partners");$("ptSheet").hidden=true;renderCli();toast("Partenaire enregistré");};
-$("ptDel").onclick=()=>armBtn($("ptDel"),"Confirmer la suppression",()=>{const id=ptEdit.id;resas.forEach(R=>{if(R.by==="p:"+id){R.by="free";R.byFree=ptEdit.nom+(ptEdit.lic?" (n°"+ptEdit.lic+")":"");}});
+$("ptDel").onclick=()=>armBtn($("ptDel"),"Confirmer la suppression",()=>{const id=ptEdit.id;const fk="f:"+(ptEdit.nom||"Collègue")+(ptEdit.lic?" (n°"+ptEdit.lic+")":"");
+  Object.keys(days).forEach(k=>(days[k]||[]).forEach(r=>{if(r.ptk==="p:"+id)r.ptk=fk;}));owes.forEach(o=>{if(o.pk==="p:"+id)o.pk=fk;});save("days","owes");resas.forEach(R=>{if(R.by==="p:"+id){R.by="free";R.byFree=ptEdit.nom+(ptEdit.lic?" (n°"+ptEdit.lic+")":"");}});
   partners=partners.filter(p=>p.id!==id);save("partners","resas");$("ptSheet").hidden=true;renderCli();toast("Partenaire supprimé");});
 
 /* ---------- bandeau « réservation qui approche » ---------- */
@@ -2233,21 +2276,6 @@ $("rcGo").onclick=()=>{if($("rcGo").disabled)return;const rec=saveRecu();launchR
 $("rcDel").onclick=()=>armBtn($("rcDel"),"Confirmer la suppression",()=>{resas=resas.filter(R=>R.id!==rcEdit.id);save("resas");$("rcSheet").hidden=true;renderCli();renderBanners();toast("Supprimée");});
 function ptKeyOf(R){return R.fromBy==="free"?"f:"+(R.fromFree||"Collègue"):R.fromBy;}
 
-/* fiche d'un partenaire : ce qu'il te doit */
-function openPartFiche(key){const p=key.startsWith("p:")?partById(key.slice(2)):null;const name=p?p.nom:key.slice(2);
-  const O=owedOf(key).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?-1:1);const tot=O.reduce((t,r)=>t+(+r.a||0),0);
-  const given=allRides().filter(r=>r.ptk===key).reverse().slice(0,15);const conf=p?resas.filter(R=>R.by==="p:"+p.id).length:0;
-  let h='<div class="row2"><h2>'+esc(name)+'</h2><button class="btn sec sm" data-close>Fermer</button></div>'+
-    (p?'<div class="mini">'+(p.lic?'<div class="r"><span>Licence</span><span>n°'+esc(p.lic)+'</span></div>':'')+(p.tel?'<div class="r"><span>Téléphone</span><span>'+esc(p.tel)+'</span></div>':'')+'<div class="r"><span>Réservations que tu lui as confiées</span><span>'+conf+'</span></div><div class="r"><span>Courses qu’il t’a données</span><span>'+allRides().filter(r=>r.ptk===key).length+'</span></div></div>'+
-      '<div class="row3">'+(p.tel?'<a class="btn sec sm" href="'+esc(telHref(p.tel))+'">Appeler</a>':'<span></span>')+'<button class="btn sec sm" type="button" id="pfEdit">Modifier</button></div>':'')+
-    '<section class="card vi"><div class="label">À encaisser auprès de '+esc(name)+'</div>';
-  if(O.length)h+='<div class="sumline"><span class="note">'+plural(O.length,"course")+'</span><span class="v" style="color:var(--red-fg)">'+esc(eur(tot,true))+'</span></div><div class="list">'+O.map(r=>payRowT(r)).join("")+'</div><button class="btn pri sm" type="button" id="pfPayAll">Tout marquer payé</button>';
-  else h+='<div class="note">Rien à encaisser.</div>';
-  h+='<div class="note">Touche une course pour la marquer payée ou non payée.</div></section>';
-  const paid=given.filter(r=>!r.npt);if(paid.length)h+='<section class="card quiet"><div class="label">Courses données (historique)</div><div class="list">'+paid.map(r=>payRowT(r)).join("")+'</div></section>';
-  const P=$("cfPane");P.innerHTML=h;P.dataset.pk=key;$("cfSheet").hidden=false;P.scrollTop=0;
-  if($("pfEdit"))$("pfEdit").onclick=()=>{$("cfSheet").hidden=true;openPart(p);};
-  if($("pfPayAll"))$("pfPayAll").onclick=()=>armBtn($("pfPayAll"),"Confirmer : "+eur(tot,true)+" payés",()=>{const td=dayKey(new Date());O.forEach(r=>setRide(r.d,r.id,{npt:null,ppt:td}));toast("Courses marquées payées");openPartFiche(key);renderCli();});}
 function payRowT(r){const paid=!r.npt;const pay=r.ppt||r.npt!==undefined||r.ptPay;
   return '<button class="payrow" type="button" data-payt="'+esc(r.d+"|"+r.id)+'" aria-pressed="'+paid+'"'+(r.ptPay!=="collegue"?' data-nopay="1"':'')+'><span class="rsub"><b>'+esc(fmtK(r.d))+' · '+hh(r.t)+'</b> · '+esc((r.cln||"").replace(/ \(via .*\)$/,"")+(r.x?" · annulée":" · "+destOf(r)))+'<br>'+(r.ptPay==="collegue"?(paid?'payée'+(r.ppt?' le '+esc(fmtK(r.ppt)):''):'à encaisser'):'payée par le client')+'</span><span class="pa">'+esc(eur(r.a,true))+'</span></button>';}
 $("cfPane").addEventListener("click",e=>{const b=e.target.closest("[data-payt]");if(!b||b.dataset.nopay)return;const [d,id]=b.dataset.payt.split("|");const r=(days[d]||[]).find(x=>x.id===id);if(!r)return;
@@ -2261,7 +2289,8 @@ function smallestRow(commune){const n=norm(commune);const rows=grid().filter(g=>
 function baseFare(from,to,van){const other=norm(from)!==norm("Monaco")?from:to;let b=smallestRow(other);if(b==null&&norm(to)!==norm("Monaco"))b=smallestRow(to);if(b==null)b=smallestRow("Monaco");return b==null?null:(van?vanAmt(b):b);}
 function nextInvNo(){const y=new Date().getFullYear();const I=settings.inv&&settings.inv.y===y?settings.inv:{y,n:0};I.n++;settings.inv=I;save("settings");return y+"-"+String(I.n).padStart(4,"0");}
 function encInv(o){const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
-function invUrl(r){const I=r.inv;const o={n:profile.lic||"",no:I.no,d:I.d,f:I.f,t:I.t,b:I.b,w:I.w,tot:I.tot};if(I.i&&I.i.length)o.i=I.i;return appUrl()+INV_PAGE+"#"+encInv(o);}
+function invUrl(r){const I=r.inv;const o={n:profile.lic||"",no:I.no,d:I.d,f:I.f,t:I.t,b:I.b,w:I.w,tot:I.tot};if(I.i&&I.i.length)o.i=I.i;
+  const F=fac();if(F.showPrenom&&F.prenom.trim())o.pn=F.prenom.trim();if(F.showTel&&F.tel.trim())o.tl=F.tel.trim();if(F.showCentrale&&F.centrale.trim())o.ct=F.centrale.trim();return appUrl()+INV_PAGE+"#"+encInv(o);}
 
 /* barre « Facture » juste après l'enregistrement d'une course */
 let invBarT=null,invBarRef=null;
@@ -2333,6 +2362,314 @@ function showInvQr(d,id){const r=rideOf(d,id);if(!r||!r.inv)return;iqUrl=invUrl(
   $("iqEdit").onclick=()=>{$("invQr").hidden=true;openInvoice(d,id);};$("invQr").hidden=false;}
 $("iqCopy").onclick=()=>copyText(iqUrl,"Lien de la facture copié");
 $("iqShare").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"Facture taxi",text:"Votre facture / Your invoice :",url:iqUrl});}catch(e){}}else copyText(iqUrl,"Lien de la facture copié");};
+
+/* ================= COURSES EN COMPTE : liens, dettes entre taxis, factures client ================= */
+const CENTRALE_DEF="+377 93 15 01 01";
+function fac(){const d={prenom:"",tel:"",showPrenom:false,showTel:false,showCentrale:true,centrale:CENTRALE_DEF,email:"",adr:"",iban:"",cust:[{l:"",v:""},{l:"",v:""},{l:"",v:""}],due:{k:"rec",n:30,txt:""},useLogo:true};
+  const f=Object.assign(d,own(settings.fac)||{});if(!Array.isArray(f.cust))f.cust=d.cust;while(f.cust.length<3)f.cust.push({l:"",v:""});f.due=Object.assign({k:"rec",n:30,txt:""},f.due||{});return f;}
+function setFac(patch){settings.fac=Object.assign(fac(),patch);save("settings");}
+function ptName(key){if(!key)return "Collègue";if(key.startsWith("f:"))return key.slice(2)||"Collègue";const p=partById(key.slice(2));return p?p.nom:"Partenaire supprimé";}
+function ptOptions(sel){const opts=partners.slice().sort((a,b)=>(a.nom||"").localeCompare(b.nom||"","fr")).map(p=>'<option value="p:'+p.id+'"'+(sel==="p:"+p.id?" selected":"")+'>'+esc(p.nom+(p.lic?" · n°"+p.lic:""))+'</option>').join("");
+  return '<option value="">— Choisir le collègue —</option>'+opts+'<option value="free"'+(sel==="free"?" selected":"")+'>Autre collègue (saisir)…</option>';}
+function cliOptions(sel,withNew){return '<option value="">'+(withNew?"— Choisir le client —":"— Aucun client de ma liste —")+'</option>'+clients.slice().sort((a,b)=>(a.nom||"").localeCompare(b.nom||"","fr")).map(c=>'<option value="'+c.id+'"'+(sel===c.id?" selected":"")+'>'+esc(cliName(c))+(c.mode==="compte"?" · en compte":"")+'</option>').join("")+(withNew?'<option value="__new">＋ Nouveau client…</option>':'');}
+function owesOf(key,open){return owes.filter(o=>(!key||o.pk===key)&&(!open||!o.op));}
+function sumA(L){return r2(L.reduce((t,o)=>t+(+o.a||0),0));}
+function setOwe(id,patch){const o=owes.find(x=>x.id===id);if(!o)return;Object.keys(patch).forEach(k=>{if(patch[k]==null)delete o[k];else o[k]=patch[k];});save("owes");}
+function ptBalance(key){const a=sumA(owedOf(key)),b=sumA(owesOf(key,true));return {in:a,out:b,net:r2(a-b)};}
+function ptFreeKeys(){return [...new Set(allRides().filter(r=>r.ptk&&r.ptk.startsWith("f:")).map(r=>r.ptk).concat(owes.filter(o=>o.pk&&o.pk.startsWith("f:")).map(o=>o.pk)))];}
+function netTxt(B){return B.net>0.004?"te doit "+eur(B.net,true):B.net<-0.004?"tu lui dois "+eur(-B.net,true):"comptes à jour";}
+
+/* ---------- relier une course (liste du CA journée) ---------- */
+let lk=null;
+function openLink(d,id){const r=rideOf(d,id);if(!r)return;
+  lk={d,id,kind:r.cl?"cli":r.ptk?"pt":"none",cl:r.cl||"",pay:r.cl&&(r.np||r.pp)?"compte":"direct",
+    pk:r.ptk?(r.ptk.startsWith("f:")?"free":r.ptk):"",free:r.ptk&&r.ptk.startsWith("f:")?r.ptk.slice(2):"",ppay:r.ptPay==="collegue"?"collegue":"direct",cname:r.ptk?(r.cln||"").replace(/ \(via .*\)$/,"").replace(/^Client$/,""):""};
+  if(r.cl&&!r.np&&!r.pp){const c=cliById(r.cl);if(c&&c.mode==="compte"&&!(r.a>0))lk.pay="direct";}
+  renderLink();$("lkSheet").hidden=false;}
+function renderLink(){const r=rideOf(lk.d,lk.id);if(!r){$("lkSheet").hidden=true;return;}
+  let h='<div class="row2"><h2>Relier la course</h2><button class="btn sec sm" data-close>Fermer</button></div>'+
+    '<div class="note"><b class="gold">'+esc(eur(r.a,true))+'</b> · '+esc(fmtK(lk.d))+' · '+hh(r.t)+' · '+esc(destOf(r))+(r.gi?' · facture '+esc(r.gi):'')+'</div>'+
+    '<div class="seg3" id="lkKind"><button type="button" data-k="none" aria-pressed="'+(lk.kind==="none")+'">Aucun</button><button type="button" data-k="cli" aria-pressed="'+(lk.kind==="cli")+'">Client</button><button type="button" data-k="pt" aria-pressed="'+(lk.kind==="pt")+'">Taxi partenaire</button></div>';
+  if(lk.kind==="cli"){
+    h+='<label class="field"><span>Client</span><select class="tagin" id="lkCli">'+cliOptions(lk.cl,true)+'</select></label>'+
+      '<div class="field"><span>Paiement</span><div class="seg2" id="lkPay"><button type="button" data-p="direct" aria-pressed="'+(lk.pay==="direct")+'">Payé à bord</button><button type="button" data-p="compte" aria-pressed="'+(lk.pay==="compte")+'">En compte</button></div></div>'+
+      '<div class="note">'+(lk.pay==="compte"?"La course s’ajoute à ce que le client te doit (fiche du client, volet Clients). Tu pourras la mettre sur une facture groupée.":"La course apparaît dans l’historique du client, rien à encaisser.")+'</div>';}
+  if(lk.kind==="pt"){
+    h+='<label class="field"><span>Collègue qui t’a donné la course</span><select class="tagin" id="lkPt">'+ptOptions(lk.pk)+'</select></label>'+
+      '<input class="tagin" id="lkFree" placeholder="Nom ou n° du collègue" value="'+esc(lk.free)+'"'+(lk.pk==="free"?'':' hidden')+'>'+
+      '<input class="tagin" id="lkCname" placeholder="Nom du client (facultatif)" value="'+esc(lk.cname)+'">'+
+      '<div class="field"><span>Paiement</span><div class="seg2" id="lkPPay"><button type="button" data-p="direct" aria-pressed="'+(lk.ppay==="direct")+'">Client payé à bord</button><button type="button" data-p="collegue" aria-pressed="'+(lk.ppay==="collegue")+'">En compte chez le collègue</button></div></div>'+
+      '<div class="note">'+(lk.ppay==="collegue"?"Le client est en compte chez ton collègue : il te doit cette course. Elle apparaît dans sa fiche (volet Clients › Partenaires).":"Le client t’a payé : la course est notée chez ce collègue, rien à encaisser.")+'</div>';}
+  if(lk.kind==="none")h+='<div class="note">La course n’est reliée à personne.</div>';
+  h+='<button class="savebtn" id="lkSave" type="button"><span class="sl">Enregistrer</span><span class="sr"></span></button>';
+  $("lkPane").innerHTML=h;}
+$("lkPane").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.k){lk.kind=b.dataset.k;if(lk.kind==="cli"&&lk.cl){const c=cliById(lk.cl);if(c&&!lk.payTouched)lk.pay=c.mode==="compte"?"compte":"direct";}renderLink();return;}
+  if(b.closest("#lkPay")){lk.pay=b.dataset.p;lk.payTouched=true;renderLink();return;}
+  if(b.closest("#lkPPay")){lk.ppay=b.dataset.p;renderLink();return;}
+  if(b.id==="lkSave")saveLink();});
+$("lkPane").addEventListener("change",e=>{const t=e.target;
+  if(t.id==="lkCli"){if(t.value==="__new"){$("lkSheet").hidden=true;openClient(null,rec=>{lk.cl=rec.id;lk.pay=rec.mode==="compte"?"compte":"direct";renderLink();$("lkSheet").hidden=false;});return;}
+    lk.cl=t.value;const c=cliById(lk.cl);if(c&&!lk.payTouched)lk.pay=c.mode==="compte"?"compte":"direct";renderLink();}
+  if(t.id==="lkPt"){lk.pk=t.value;renderLink();if(lk.pk==="free")setTimeout(()=>$("lkFree")&&$("lkFree").focus(),50);}});
+$("lkPane").addEventListener("input",e=>{const t=e.target;if(t.id==="lkFree")lk.free=t.value;if(t.id==="lkCname")lk.cname=t.value;});
+function saveLink(){const r=rideOf(lk.d,lk.id);if(!r)return;const zero=r.x&&!(r.a>0);
+  const patch={cl:null,cln:null,np:null,pp:null,ptk:null,ptPay:null,npt:null,ppt:null};
+  if(lk.kind==="cli"){const c=cliById(lk.cl);if(!c){toast("Choisis le client");return;}patch.cl=c.id;patch.cln=cliName(c);
+    if(lk.pay==="compte"&&!zero){if(r.cl===c.id&&r.pp&&!r.np)patch.pp=r.pp;else patch.np=1;}}
+  if(lk.kind==="pt"){let key=lk.pk;if(key==="free"){const n=lk.free.trim();if(!n){toast("Indique le nom du collègue");return;}key="f:"+n;}
+    if(!key){toast("Choisis le collègue");return;}
+    patch.ptk=key;patch.ptPay=lk.ppay;patch.cln=(lk.cname.trim()||"Client")+" (via "+ptName(key)+")";
+    if(lk.ppay==="collegue"&&!zero){if(r.ptk===key&&r.ppt&&!r.npt)patch.ppt=r.ppt;else patch.npt=1;}}
+  setRide(lk.d,lk.id,patch);$("lkSheet").hidden=true;renderDay();if(tab==="cli")renderCli();
+  toast(lk.kind==="none"?"Lien retiré":lk.kind==="cli"?"Course reliée à "+patch.cln+(patch.np?" · en compte":""):"Course reliée à "+ptName(patch.ptk)+(patch.npt?" · à encaisser":""));}
+
+/* ---------- course confiée à un collègue : je lui dois ---------- */
+let owE=null;
+function openOwe(o){owE=Object.assign({id:null,pk:"",free:"",d:dayKey(new Date()),t:hm(new Date()),cl:"",cname:"",dest:"",a:null,rs:null,cpay:"np"},own(o)||{});
+  if(owE.pk&&owE.pk.startsWith("f:")){owE.free=owE.pk.slice(2);owE.pk="free";}
+  if(o&&o.id)owE.cpay=o.pp&&!o.np?"pp":"np";
+  renderOwe();$("owSheet").hidden=false;}
+function renderOwe(){const o=owE;
+  let h='<div class="row2"><h2>'+(o.id?"Modifier":"Course confiée à un collègue")+'</h2><button class="btn sec sm" data-close>Fermer</button></div>'+
+    '<div class="note">Un collègue a fait la course d’un de tes clients en compte : ton client te règle, et tu reverses la course au collègue.</div>'+
+    '<label class="field"><span>Collègue qui a fait la course</span><select class="tagin" id="owPt">'+ptOptions(o.pk)+'</select></label>'+
+    '<input class="tagin" id="owFree" placeholder="Nom ou n° du collègue" value="'+esc(o.free)+'"'+(o.pk==="free"?'':' hidden')+'>'+
+    '<div class="two"><label class="field"><span>Date</span><input class="tagin" id="owD" type="date" value="'+esc(o.d)+'"></label><label class="field"><span>Heure</span><input class="tagin" id="owT" type="time" value="'+esc(o.t)+'"></label></div>'+
+    '<label class="field"><span>Client</span><select class="tagin" id="owCl">'+cliOptions(o.cl,false)+'</select></label>'+
+    '<input class="tagin" id="owCname" placeholder="Nom du client" value="'+esc(o.cname)+'"'+(o.cl?' hidden':'')+'>'+
+    (o.cl?'<div class="field"><span>Ton client</span><div class="seg2" id="owCpay"><button type="button" data-p="np" aria-pressed="'+(o.cpay==="np")+'">Te doit la course</button><button type="button" data-p="pp" aria-pressed="'+(o.cpay==="pp")+'">T’a déjà payé</button></div></div>':'')+
+    '<input class="tagin" id="owDest" placeholder="Trajet (ex. Monaco → Aéroport de Nice)" value="'+esc(o.dest)+'">'+
+    '<label class="field"><span>Montant de la course (€ TTC)</span><input class="tagin" id="owA" inputmode="decimal" value="'+(o.a!=null?esc(String(o.a).replace(".",",")):"")+'"></label>'+
+    '<button class="savebtn" id="owSave" type="button"><span class="sl">Enregistrer</span><span class="sr"></span></button>'+
+    (o.id?'<button class="btn dng" id="owDel" type="button">Supprimer</button>':'');
+  $("owPane").innerHTML=h;}
+$("owPane").addEventListener("input",e=>{const t=e.target;const m={owFree:"free",owD:"d",owT:"t",owCname:"cname",owDest:"dest"};if(m[t.id])owE[m[t.id]]=t.value;if(t.id==="owA")owE.a=num(t.value);});
+$("owPane").addEventListener("change",e=>{const t=e.target;if(t.id==="owPt"){owE.pk=t.value;renderOwe();}if(t.id==="owCl"){owE.cl=t.value;renderOwe();}});
+$("owPane").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.closest("#owCpay")){owE.cpay=b.dataset.p;renderOwe();return;}
+  if(b.id==="owSave"){const o=owE;let key=o.pk;if(key==="free"){if(!o.free.trim()){toast("Indique le nom du collègue");return;}key="f:"+o.free.trim();}
+    if(!key){toast("Choisis le collègue");return;}if(!(o.a>0)){toast("Indique le montant");return;}if(!o.d){toast("Indique la date");return;}
+    const old=o.id?owes.find(x=>x.id===o.id):null;const c=o.cl?cliById(o.cl):null;
+    const rec={id:o.id||uid("ow"),pk:key,d:o.d,t:o.t||"00:00",a:r2(o.a),dest:o.dest.trim(),cl:c?c.id:null,cln:c?cliName(c):(o.cname.trim()||"Client")};
+    if(old){if(old.op)rec.op=old.op;if(old.gi)rec.gi=old.gi;if(old.rs)rec.rs=old.rs;}else if(o.rs)rec.rs=o.rs;
+    if(c){if(o.cpay==="pp")rec.pp=old&&old.pp||dayKey(new Date());else rec.np=1;}
+    Object.keys(rec).forEach(k=>{if(rec[k]==null)delete rec[k];});
+    owes=owes.filter(x=>x.id!==rec.id).concat([rec]);save("owes");$("owSheet").hidden=true;toast("Enregistré · tu dois "+eur(rec.a,true)+" à "+ptName(key));
+    renderCli();if(!$("cfSheet").hidden&&$("cfPane").dataset.pk)openPartFiche($("cfPane").dataset.pk);return;}
+  if(b.id==="owDel"){armBtn(b,"Confirmer la suppression",()=>{owes=owes.filter(x=>x.id!==owE.id);save("owes");$("owSheet").hidden=true;renderCli();if(!$("cfSheet").hidden&&$("cfPane").dataset.pk)openPartFiche($("cfPane").dataset.pk);toast("Supprimé");});}});
+
+/* ---------- fiche d'un partenaire : les deux sens et le solde ---------- */
+function payRowO(o){const paid=!!o.op;
+  return '<div class="orow"><button class="payrow" type="button" data-owt="'+esc(o.id)+'" aria-pressed="'+paid+'"><span class="rsub"><b>'+esc(fmtK(o.d))+' · '+hh(o.t)+'</b> · '+esc(o.cln||"Client")+(o.dest?' · '+esc(o.dest):'')+'<br>'+(paid?'reversée le '+esc(fmtK(o.op)):'à reverser')+'</span><span class="pa">'+esc(eur(o.a,true))+'</span></button><button class="btn sec sm" type="button" data-owe="'+esc(o.id)+'" aria-label="Modifier">✎</button></div>';}
+function openPartFiche(key){const p=key.startsWith("p:")?partById(key.slice(2)):null;const name=p?p.nom:ptName(key);
+  const O=owedOf(key).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?-1:1);const tot=sumA(O);
+  const OW=owesOf(key,true).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?-1:1);const totW=sumA(OW);const B=ptBalance(key);
+  const given=allRides().filter(r=>r.ptk===key).reverse().slice(0,15);const conf=p?resas.filter(R=>R.by==="p:"+p.id).length:0;
+  let h='<div class="row2"><h2>'+esc(name)+'</h2><button class="btn sec sm" data-close>Fermer</button></div>'+
+    (p?'<div class="mini">'+(p.lic?'<div class="r"><span>Licence</span><span>n°'+esc(p.lic)+'</span></div>':'')+(p.tel?'<div class="r"><span>Téléphone</span><span>'+esc(p.tel)+'</span></div>':'')+'<div class="r"><span>Réservations que tu lui as confiées</span><span>'+conf+'</span></div><div class="r"><span>Courses qu’il t’a données</span><span>'+allRides().filter(r=>r.ptk===key).length+'</span></div></div>'+
+      '<div class="row3">'+(p.tel?'<a class="btn sec sm" href="'+esc(telHref(p.tel))+'">Appeler</a>':'<span></span>')+'<button class="btn sec sm" type="button" id="pfEdit">Modifier</button></div>':'');
+  h+='<section class="card"><div class="label">Rapprochement des comptes</div><div class="mini">'+
+    '<div class="r"><span>Il te doit</span><span>'+esc(eur(B.in,true))+'</span></div><div class="r"><span>Tu lui dois</span><span>'+esc(eur(B.out,true))+'</span></div>'+
+    '<div class="r"><span><b>Solde</b></span><span><b>'+esc(B.net>0.004?"il te doit "+eur(B.net,true):B.net<-0.004?"tu lui dois "+eur(-B.net,true):"à jour")+'</b></span></div></div>'+
+    ((O.length||OW.length)?'<button class="btn sec sm" type="button" id="pfCopy">Copier le relevé</button>':'')+
+    ((O.length&&OW.length)?'<button class="btn pri sm" type="button" id="pfSettle">Solder les deux côtés</button>':'')+'</section>';
+  h+='<section class="card vi"><div class="label">Il te doit · courses qu’il t’a données</div>';
+  if(O.length)h+='<div class="sumline"><span class="note">'+plural(O.length,"course")+'</span><span class="v" style="color:var(--red-fg)">'+esc(eur(tot,true))+'</span></div><div class="list">'+O.map(r=>payRowT(r)).join("")+'</div><button class="btn pri sm" type="button" id="pfPayAll">Tout marquer payé</button>';
+  else h+='<div class="note">Rien à encaisser.</div>';
+  h+='<div class="note">Touche une course pour la marquer payée ou non payée.</div></section>';
+  h+='<section class="card"><div class="label">Tu lui dois · courses qu’il a faites pour tes clients</div>';
+  if(OW.length)h+='<div class="sumline"><span class="note">'+plural(OW.length,"course")+'</span><span class="v" style="color:var(--red-fg)">'+esc(eur(totW,true))+'</span></div><div class="list">'+OW.map(payRowO).join("")+'</div><button class="btn pri sm" type="button" id="pfOwAll">Tout marquer reversé</button>';
+  else h+='<div class="note">Tu ne lui dois rien.</div>';
+  h+='<button class="btn vio sm" type="button" id="pfOwNew">＋ Course que je lui ai confiée</button></section>';
+  const paid=given.filter(r=>!r.npt);const paidW=owesOf(key).filter(o=>o.op).slice().reverse().slice(0,15);
+  if(paid.length)h+='<section class="card quiet"><div class="label">Courses données (historique)</div><div class="list">'+paid.map(r=>payRowT(r)).join("")+'</div></section>';
+  if(paidW.length)h+='<section class="card quiet"><div class="label">Courses reversées (historique)</div><div class="list">'+paidW.map(payRowO).join("")+'</div></section>';
+  const P=$("cfPane");P.innerHTML=h;P.dataset.pk=key;$("cfSheet").hidden=false;P.scrollTop=0;
+  if($("pfEdit"))$("pfEdit").onclick=()=>{$("cfSheet").hidden=true;openPart(p);};
+  const td=dayKey(new Date());
+  if($("pfPayAll"))$("pfPayAll").onclick=()=>armBtn($("pfPayAll"),"Confirmer : "+eur(tot,true)+" payés",()=>{O.forEach(r=>setRide(r.d,r.id,{npt:null,ppt:td}));toast("Courses marquées payées");openPartFiche(key);renderCli();});
+  if($("pfOwAll"))$("pfOwAll").onclick=()=>armBtn($("pfOwAll"),"Confirmer : "+eur(totW,true)+" reversés",()=>{OW.forEach(o=>setOwe(o.id,{op:td}));toast("Courses marquées reversées");openPartFiche(key);renderCli();});
+  if($("pfSettle"))$("pfSettle").onclick=()=>armBtn($("pfSettle"),"Confirmer : tout solder",()=>{O.forEach(r=>setRide(r.d,r.id,{npt:null,ppt:td}));OW.forEach(o=>setOwe(o.id,{op:td}));toast("Comptes soldés avec "+name);openPartFiche(key);renderCli();});
+  if($("pfCopy"))$("pfCopy").onclick=()=>{const L=["Relevé Taxi N°"+(profile.lic||"")+" / "+name+" · "+fmtD(new Date())];
+    if(O.length){L.push("","Tu me dois :");O.forEach(r=>L.push("- "+fmtK(r.d)+" "+hh(r.t)+" · "+(r.cln||"").replace(/ \(via .*\)$/,"")+" · "+destOf(r)+" : "+eur(r.a,true)));L.push("Sous-total : "+eur(tot,true));}
+    if(OW.length){L.push("","Je te dois :");OW.forEach(o=>L.push("- "+fmtK(o.d)+" "+hh(o.t)+" · "+(o.cln||"")+(o.dest?" · "+o.dest:"")+" : "+eur(o.a,true)));L.push("Sous-total : "+eur(totW,true));}
+    L.push("","Solde : "+(B.net>0.004?"tu me dois "+eur(B.net,true):B.net<-0.004?"je te dois "+eur(-B.net,true):"rien"));copyText(L.join("\n"),"Relevé copié");};
+  $("pfOwNew").onclick=()=>openOwe({pk:key});}
+$("cfPane").addEventListener("click",e=>{const b=e.target.closest("[data-owt],[data-owe]");if(!b)return;
+  if(b.dataset.owe){openOwe(owes.find(o=>o.id===b.dataset.owe));return;}
+  const o=owes.find(x=>x.id===b.dataset.owt);if(!o)return;setOwe(o.id,{op:o.op?null:dayKey(new Date())});openPartFiche($("cfPane").dataset.pk);renderCli();});
+
+/* ---------- facture client groupée ---------- */
+let gv=null;
+function itemOfRide(r){const inv=r.inv;const dest=destOf(r);
+  const route=inv?(inv.f+" → "+inv.t):(norm(dest)===norm("Monaco")?"Monaco":"Monaco → "+dest);
+  let lines;if(inv){lines=[{l:"Prix de la course",a:inv.b}].concat((inv.i||[]).map(x=>({l:x[0],a:x[1]})));}
+  else{let b=baseFare("Monaco",dest,r.v);if(b==null||b>r.a)b=r.a;lines=[{l:"Prix de la course",a:b}];}
+  return {ref:"r|"+r.d+"|"+r.id,d:r.d,t:r.t,a:r2(r.a),route,mode:"tot",lines,info:dest};}
+function itemOfOwe(o){return {ref:"o|"+o.id,d:o.d,t:o.t,a:r2(o.a),route:o.dest||"Course",mode:"tot",lines:[{l:"Prix de la course",a:o.a}],info:(o.dest||"Course")+" · par "+ptName(o.pk)};}
+function gvAuto(it){return r2(it.a-it.lines.reduce((t,x)=>t+(+x.a||0),0));}
+function htOf(v){return r2(v/(1+CA_TVA/100));}
+function gvTotals(){const S=gv.items.filter(i=>i.sel);const ttc=r2(S.reduce((t,i)=>t+i.a,0));const ht=r2(S.reduce((t,i)=>t+htOf(i.a),0));return {n:S.length,ttc,ht,tva:r2(ttc-ht)};}
+function dueTxt(D,dt){if(!D||D.k==="none")return "";if(D.k==="rec")return "À réception";if(D.k==="days"){const n=Math.max(0,parseInt(D.n,10)||0);const x=new Date(dt+"T12:00");x.setDate(x.getDate()+n);return "À "+n+" jours ("+fmtD(x)+")";}return (D.txt||"").trim();}
+function openGroup(clId){const c=cliById(clId);if(!c)return;
+  const U=unpaidOf(clId).filter(r=>!r.x||r.a>0);const lim=dayKey(new Date(Date.now()-120*864e5));
+  const recent=allRides().filter(r=>r.cl===clId&&!r.np&&!r.x&&r.d>=lim&&!r.gi).reverse();
+  const recentO=owes.filter(o=>o.cl===clId&&!o.np&&!o.gi&&o.d>=lim);
+  const items=U.map(r=>Object.assign(r.ow?itemOfOwe(r):itemOfRide(r),{sel:true,unpaid:true})).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?-1:1)
+    .concat(recent.map(r=>Object.assign(itemOfRide(r),{sel:false})),recentO.map(o=>Object.assign(itemOfOwe(o),{sel:false})));
+  gv={cl:clId,items,due:own(fac().due),more:false};renderGroup();$("gvSheet").hidden=false;$("gvPane").scrollTop=0;}
+function gvItemHtml(it,i){const auto=gvAuto(it);
+  let h='<div class="gvit'+(it.sel?' on':'')+'"><button class="gvsel" type="button" data-sel="'+i+'" aria-pressed="'+!!it.sel+'"><span class="ck">✓</span><span class="rsub"><b>'+esc(fmtK(it.d))+' · '+hh(it.t)+'</b> · '+esc(it.info)+(it.unpaid?'':'<br><em>déjà payée</em>')+'</span><span class="pa">'+esc(eur(it.a,true))+'</span></button>';
+  if(it.sel){h+='<div class="gvbody"><input class="tagin" data-route="'+i+'" value="'+esc(it.route)+'" placeholder="Trajet affiché sur la facture">'+
+    '<div class="seg2" data-mode="'+i+'"><button type="button" data-m="tot" aria-pressed="'+(it.mode==="tot")+'">Prix total</button><button type="button" data-m="det" aria-pressed="'+(it.mode==="det")+'">Détail</button></div>';
+    if(it.mode==="det"){h+='<div class="list">'+it.lines.map((x,j)=>'<div class="stoprow"><input class="tagin" data-ll="'+i+'.'+j+'" value="'+esc(x.l)+'" aria-label="Libellé"><input class="tagin num" data-la="'+i+'.'+j+'" inputmode="decimal" placeholder="€" value="'+(x.a!=null?esc(String(x.a).replace(".",",")):"")+'" aria-label="Montant TTC"><button class="btn sec sm" type="button" data-lrm="'+i+'.'+j+'" aria-label="Retirer"'+(it.lines.length<2?' disabled':'')+'>✕</button></div>').join("")+'</div>'+
+      '<div class="gvauto" id="gvAuto'+i+'"'+(auto<0?' style="color:var(--red-fg)"':'')+'>'+(auto<-0.004?"Les lignes dépassent le montant de la course de "+esc(eur(-auto,true)):auto>0.004?"Attente / trafic (calculé tout seul) : "+esc(eur(auto,true)):"Le détail est complet.")+'</div>'+
+      '<div class="chipsel sm"><button type="button" data-ladd="'+i+'" data-l="Aller / retour">＋ Aller / retour</button><button type="button" data-ladd="'+i+'" data-l="Dépose sur le chemin">＋ Dépose sur le chemin</button><button type="button" data-ladd="'+i+'" data-l="Attente / trafic">＋ Attente / trafic</button><button type="button" data-ladd="'+i+'" data-l="">＋ Autre ligne</button></div>'+
+      '<div class="note">Montants TTC, comme au compteur. Ce qui manque pour arriver au montant de la course devient « Attente / trafic ». La facture affiche les montants hors taxes.</div>';}
+    h+='</div>';}
+  return h+'</div>';}
+function renderGroup(){const c=cliById(gv.cl);if(!c){$("gvSheet").hidden=true;return;}const F=fac();const T=gvTotals();
+  const main=gv.items.filter(i=>i.unpaid),other=gv.items.filter(i=>!i.unpaid);
+  let h='<div class="row2"><h2>Facture client</h2><button class="btn sec sm" data-close>Fermer</button></div>'+
+    '<div class="note">Pour <b>'+esc(c.rs||cliName(c))+'</b>'+(c.rs?' · '+esc(cliName(c)):'')+'</div>';
+  const miss=[];if(!(c.fadr||c.adr))miss.push("l’adresse de facturation du client");if(!F.adr)miss.push("ton adresse postale");if(!F.iban)miss.push("ton IBAN");
+  if(miss.length)h+='<div class="warnbox"><div><b>À compléter :</b> '+esc(miss.join(", "))+'. La facture peut être créée sans, mais elle sera plus complète avec.</div><div class="row3"><button class="btn sec sm" type="button" id="gvEditCl">Fiche du client</button><button class="btn sec sm" type="button" id="gvEditMe">Ma facture</button></div></div>';
+  h+='<section class="card"><div class="label">Courses à facturer</div>';
+  h+=main.length?'<div class="list">'+main.map(it=>gvItemHtml(it,gv.items.indexOf(it))).join("")+'</div>':'<div class="note">Aucune course à encaisser pour ce client.</div>';
+  if(other.length){h+='<button class="btn sec sm" type="button" id="gvMore">'+(gv.more?"Masquer":"Afficher")+' les courses déjà payées ('+other.length+')</button>';
+    if(gv.more)h+='<div class="list">'+other.map(it=>gvItemHtml(it,gv.items.indexOf(it))).join("")+'</div>';}
+  h+='</section>';
+  const D=gv.due;h+='<section class="card"><div class="label">Échéance de paiement</div><div class="chipsel" id="gvDue">'+[["none","Aucune"],["rec","À réception"],["days","À X jours"],["free","Texte libre"]].map(([k,l])=>'<button type="button" data-due="'+k+'" aria-pressed="'+(D.k===k)+'">'+l+'</button>').join("")+'</div>'+
+    (D.k==="days"?'<label class="field"><span>Nombre de jours</span><input class="tagin" id="gvDueN" inputmode="numeric" value="'+esc(D.n)+'"></label>':'')+
+    (D.k==="free"?'<input class="tagin" id="gvDueT" placeholder="Ex. Paiement fin de mois" value="'+esc(D.txt)+'">':'')+'</section>';
+  h+='<section class="card"><div class="mini" id="gvTot">'+gvTotHtml(T)+'</div></section>'+
+    '<button class="savebtn" id="gvMake" type="button"'+(T.n?'':' disabled')+'><span class="sl">Créer la facture</span><span class="sr" id="gvMakeR">'+(T.n?plural(T.n,"course"):"choisis des courses")+'</span></button>';
+  $("gvPane").innerHTML=h;}
+function gvTotHtml(T){return '<div class="r"><span>'+plural(T.n,"course")+' · total HT</span><span>'+esc(eur(T.ht,true))+'</span></div><div class="r"><span>TVA '+CA_TVA+' %</span><span>'+esc(eur(T.tva,true))+'</span></div><div class="r"><span><b>Total TTC</b></span><span><b>'+esc(eur(T.ttc,true))+'</b></span></div>';}
+function gvIdx(s){const [i,j]=String(s).split(".").map(Number);return {it:gv.items[i],i,j};}
+$("gvPane").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.sel!=null){const it=gv.items[+b.dataset.sel];it.sel=!it.sel;renderGroup();return;}
+  if(b.closest("[data-mode]")){const it=gv.items[+b.closest("[data-mode]").dataset.mode];it.mode=b.dataset.m;renderGroup();return;}
+  if(b.dataset.lrm){const {it,j}=gvIdx(b.dataset.lrm);if(it.lines.length>1)it.lines.splice(j,1);renderGroup();return;}
+  if(b.dataset.ladd!=null){const it=gv.items[+b.dataset.ladd];const auto=gvAuto(it);it.lines.push({l:b.dataset.l,a:b.dataset.l==="Attente / trafic"&&auto>0?auto:null});renderGroup();
+    const ins=$("gvPane").querySelectorAll('[data-ll^="'+b.dataset.ladd+'."]');const last=ins[ins.length-1];if(last){if(!b.dataset.l)last.focus();else{const a=$("gvPane").querySelector('[data-la="'+last.dataset.ll+'"]');if(a&&!a.value)a.focus();}}return;}
+  if(b.dataset.due){gv.due.k=b.dataset.due;renderGroup();return;}
+  if(b.id==="gvMore"){gv.more=!gv.more;renderGroup();return;}
+  if(b.id==="gvEditCl"){const c=cliById(gv.cl);$("gvSheet").hidden=true;openClient(c,()=>{renderGroup();$("gvSheet").hidden=false;openFiche(gv.cl);$("gvSheet").hidden=false;});return;}
+  if(b.id==="gvEditMe"){document.querySelectorAll(".sheet").forEach(s=>s.hidden=true);showTab("set");setTimeout(()=>{const s=$("stFacSec");if(s)s.scrollIntoView({behavior:"smooth"});},150);return;}
+  if(b.id==="gvMake")makeGroup();});
+$("gvPane").addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.route!=null){gv.items[+t.dataset.route].route=t.value;return;}
+  if(t.dataset.ll){const {it,j}=gvIdx(t.dataset.ll);it.lines[j].l=t.value;return;}
+  if(t.dataset.la){const {it,i,j}=gvIdx(t.dataset.la);it.lines[j].a=num(t.value);const auto=gvAuto(it);const A=$("gvAuto"+i);
+    if(A){A.style.color=auto<-0.004?"var(--red-fg)":"";A.textContent=auto<-0.004?"Les lignes dépassent le montant de la course de "+eur(-auto,true):auto>0.004?"Attente / trafic (calculé tout seul) : "+eur(auto,true):"Le détail est complet.";}return;}
+  if(t.id==="gvDueN"){gv.due.n=t.value;return;}if(t.id==="gvDueT"){gv.due.txt=t.value;return;}});
+function gvLinesHT(it){/* lignes détaillées converties en HT ; la dernière absorbe l'arrondi */
+  const L=it.lines.filter(x=>(+x.a||0)>0).map(x=>({l:(x.l||"").trim()||"Supplément",a:r2(x.a)}));const auto=gvAuto(it);if(auto>0.004)L.push({l:"Attente / trafic",a:auto});
+  const tot=htOf(it.a);const out=L.map(x=>[x.l,htOf(x.a)]);const s=r2(out.reduce((t,x)=>t+x[1],0));if(out.length)out[out.length-1][1]=r2(out[out.length-1][1]+tot-s);return out;}
+function makeGroup(){const c=cliById(gv.cl);if(!c)return;const S=gv.items.filter(i=>i.sel).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?-1:1);if(!S.length){toast("Choisis au moins une course");return;}
+  const bad=S.find(it=>it.mode==="det"&&gvAuto(it)<-0.004);if(bad){toast("Le détail du "+fmtK(bad.d)+" dépasse le montant de la course");return;}
+  if(gv.due.k==="days"&&!(parseInt(gv.due.n,10)>=0)){toast("Indique le nombre de jours");return;}
+  const F=fac();const T=gvTotals();const dt=dayKey(new Date());const no=nextInvNo();
+  const G={id:uid("gi"),no,dt,cl:c.id,
+    to:{name:c.rs||cliName(c),att:c.rs&&norm(c.rs)!==norm(cliName(c))&&!norm(c.rs).includes(norm(cliName(c)))?cliName(c):"",adr:c.fadr||c.adr||"",email:c.femail||""},
+    from:{name:profile.name||"",lic:profile.lic||"",tel:F.tel||"",email:F.email||profile.email||"",adr:F.adr||"",iban:F.iban||"",cust:F.cust.filter(x=>(x.l||"").trim()&&(x.v||"").trim()).map(x=>[x.l.trim(),x.v.trim()]),logo:!!(F.useLogo&&logo)},
+    per:{from:S[0].d,to:S[S.length-1].d},due:own(gv.due),dueTxt:dueTxt(gv.due,dt),
+    items:S.map(it=>({ref:it.ref,d:it.d,t:it.t,route:(it.route||"").trim()||it.info,a:it.a,ht:htOf(it.a),det:it.mode==="det"?gvLinesHT(it):null})),
+    ht:T.ht,tva:T.tva,ttc:T.ttc,paid:null};
+  ginvs.push(G);setFac({due:own(gv.due)});
+  G.items.forEach(it=>{const p=it.ref.split("|");if(p[0]==="r")setRide(p[1],p[2],{gi:no});else setOwe(p[1],{gi:no});});
+  save("ginvs","settings");$("gvSheet").hidden=true;openFiche(c.id);openGinv(G.id,true);toast("Facture "+no+" créée");}
+
+/* ---------- facture créée : partager, marquer réglée ---------- */
+function ginvById(id){return ginvs.find(g=>g.id===id)||null;}
+function ginvFile(G){const blob=buildGinvPdf(G);const name="Facture_"+G.no+"_"+(slug(G.to.name)||"client")+".pdf";return {name,blob,type:"application/pdf"};}
+function openGinv(id,fresh){const G=ginvById(id);if(!G)return;
+  let h='<div class="row2"><h2>Facture '+esc(G.no)+'</h2><button class="btn sec sm" data-close>Fermer</button></div>'+
+    '<div class="mini"><div class="r"><span>Client</span><span>'+esc(G.to.name)+'</span></div><div class="r"><span>Date</span><span>'+esc(fmtK(G.dt))+'</span></div>'+
+    '<div class="r"><span>Courses</span><span>'+G.items.length+' · du '+esc(fmtK(G.per.from))+' au '+esc(fmtK(G.per.to))+'</span></div>'+
+    '<div class="r"><span>Total TTC</span><span><b>'+esc(eur(G.ttc,true))+'</b></span></div>'+(G.dueTxt?'<div class="r"><span>Échéance</span><span>'+esc(G.dueTxt)+'</span></div>':'')+
+    '<div class="r"><span>État</span><span>'+(G.paid?'réglée le '+esc(fmtK(G.paid)):'à régler')+'</span></div></div>'+
+    (fresh?'<div class="note">La facture est enregistrée. Envoie le PDF au client : Mail, WhatsApp ou Fichiers.</div>':'')+
+    '<button class="btn pri" type="button" id="giShare">Partager le PDF</button>'+
+    (G.paid?'<button class="btn sec" type="button" id="giUnpaid">Remettre « à régler »</button>':'<button class="btn vio" type="button" id="giPaid">Facture réglée : marquer ses courses payées</button>')+
+    '<div class="mailst" id="giSt" hidden></div>';
+  $("giPane").innerHTML=h;$("giSheet").hidden=false;
+  $("giShare").onclick=async()=>{let f;try{f=ginvFile(G);}catch(e){setMail("giSt","err",e&&e.message==="pdf"?"Le module PDF n’a pas chargé. Ouvre Archiv une fois avec du réseau, puis réessaie.":"PDF impossible : "+(e&&e.message||"erreur"));return;}
+    const r=await shareFiles([f],{title:"Facture "+G.no,text:"Facture "+G.no+" · "+(profile.name||"")});
+    if(r.aborted)return;setMail("giSt",r.ok?"ok":"err",r.ok?(r.shared?"PDF transmis.":"PDF enregistré dans Téléchargements."):"Le partage n’a pas fonctionné sur cet appareil.");};
+  const td=dayKey(new Date());
+  if($("giPaid"))$("giPaid").onclick=()=>armBtn($("giPaid"),"Confirmer : "+eur(G.ttc,true)+" reçus",()=>{G.paid=td;G.items.forEach(it=>{const p=it.ref.split("|");if(p[0]==="r")setRide(p[1],p[2],{np:null,pp:td});else setOwe(p[1],{np:null,pp:td});});save("ginvs");openGinv(G.id);openFiche(G.cl);$("giSheet").hidden=false;renderCli();toast("Facture "+G.no+" réglée");});
+  if($("giUnpaid"))$("giUnpaid").onclick=()=>armBtn($("giUnpaid"),"Confirmer",()=>{G.paid=null;G.items.forEach(it=>{const p=it.ref.split("|");if(p[0]==="r"){const r=rideOf(p[1],p[2]);if(r)setRide(p[1],p[2],{np:1,pp:null});}else setOwe(p[1],{np:1,pp:null});});save("ginvs");openGinv(G.id);openFiche(G.cl);$("giSheet").hidden=false;renderCli();});}
+function ginvListHtml(clId){const L=ginvs.filter(g=>g.cl===clId).slice().reverse();if(!L.length)return "";
+  return '<section class="card"><div class="label">Factures</div><div class="list">'+L.map(g=>'<button class="payrow" type="button" data-gi="'+esc(g.id)+'" aria-pressed="'+!!g.paid+'"><span class="rsub"><b>N° '+esc(g.no)+'</b> · '+esc(fmtK(g.dt))+' · '+plural(g.items.length,"course")+'<br>'+(g.paid?'réglée le '+esc(fmtK(g.paid)):'à régler'+(g.dueTxt?' · '+esc(g.dueTxt):''))+'</span><span class="pa">'+esc(eur(g.ttc,true))+'</span></button>').join("")+'</div></section>';}
+
+/* ---------- PDF de la facture client ---------- */
+function pdfT(s){return String(s==null?"":s).replace(/→/g,"–").replace(/[\u202F\u00A0]/g," ").replace(/[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026\u20AC\u2022\u0152\u0153]/g,"");}
+function buildGinvPdf(G){
+  if(!libsReady("pdf"))throw new Error("pdf");
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();const M=16;
+  const GOLD=[201,162,74],GOLD2=[230,200,119],INK=[30,30,34],MUT=[107,107,115],LINE=[228,226,220],SOFT=[247,245,240],GRAPH=[42,42,47],VIO=[91,63,140];
+  const E=v=>pdfT(eur(v,true));const T=(s,x,y,o)=>doc.text(pdfT(s),x,y,o);
+  const SP=(s,x,y,cs,right)=>{s=pdfT(s);if(right){const w=doc.getTextWidth(s)+cs*(s.length-1);x-=w;}doc.setCharSpace(cs);doc.text(s,x,y);doc.setCharSpace(0);};
+  const topBar=()=>{const n=24;for(let i=0;i<n;i++){const k=Math.sin(Math.PI*i/(n-1));doc.setFillColor(Math.round(GOLD[0]+(GOLD2[0]-GOLD[0])*k),Math.round(GOLD[1]+(GOLD2[1]-GOLD[1])*k),Math.round(GOLD[2]+(GOLD2[2]-GOLD[2])*k));doc.rect(W*i/n,0,W/n+.3,1.6,"F");}};
+  topBar();
+  /* en-tête */
+  let y=14;
+  if(G.from.logo&&logo){try{const p=doc.getImageProperties(logo);const r=Math.min(46/p.width,22/p.height);doc.addImage(logo,logo.startsWith("data:image/png")?"PNG":"JPEG",M,y,p.width*r,p.height*r);}catch(e){}}
+  doc.setFont("helvetica","bold");doc.setFontSize(22);doc.setTextColor(...GRAPH);SP("FACTURE",W-M,y+7,2.2,true);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);let my=y+14;
+  const meta=[["N°",G.no],["Date",fmtK(G.dt)],["Période",fmtK(G.per.from)+(G.per.to!==G.per.from?" – "+fmtK(G.per.to):"")]];if(G.dueTxt)meta.push(["Échéance",G.dueTxt]);
+  meta.forEach(([k,v])=>{doc.setTextColor(...MUT);doc.setFont("helvetica","normal");const vw=doc.getTextWidth(pdfT(v));doc.setFont("helvetica","bold");const vw2=doc.getTextWidth(pdfT(v));doc.setTextColor(...INK);T(v,W-M,my,{align:"right"});doc.setFont("helvetica","normal");doc.setTextColor(...MUT);T(k+" : ",W-M-vw2,my,{align:"right"});my+=5;});
+  /* émetteur / client */
+  y=Math.max(my,y+28)+8;const colW=(W-2*M-10)/2;
+  const block=(x,title,name,lines,soft)=>{let yy=y;if(soft){const h=10+5.2*(lines.length+1);doc.setFillColor(...SOFT);doc.rect(x,yy-5,colW,h,"F");doc.setFillColor(...GOLD);doc.rect(x,yy-5,1,h,"F");x+=5;}
+    doc.setFont("helvetica","bold");doc.setFontSize(7.5);doc.setTextColor(...GOLD);doc.setCharSpace(1.2);T(title.toUpperCase(),x,yy);doc.setCharSpace(0);yy+=6;
+    doc.setFontSize(11);doc.setTextColor(...INK);doc.splitTextToSize(pdfT(name),colW-8).forEach(l=>{doc.text(l,x,yy);yy+=5.2;});
+    doc.setFont("helvetica","normal");doc.setFontSize(9);lines.filter(Boolean).forEach(l=>{doc.splitTextToSize(pdfT(l),colW-8).forEach(s=>{doc.text(s,x,yy);yy+=4.6;});});return yy;};
+  const fr=G.from;const em=[fr.name,fr.adr,fr.tel,fr.email].concat(fr.cust.map(c=>c[0]+" : "+c[1]));
+  const y1=block(M,"Émetteur","Taxi N°"+fr.lic+" Monaco",em,false);
+  const to=G.to;const y2=block(M+colW+10,"Facturé à",to.name,[to.att?"À l’attention de "+to.att:"",to.adr,to.email],true);
+  y=Math.max(y1,y2)+8;
+  /* tableau */
+  const xD=M,xL=M+20,xA=W-M;
+  const head=()=>{doc.setFont("helvetica","bold");doc.setFontSize(7.5);doc.setTextColor(...MUT);SP("DATE",xD,y,1);SP("DÉSIGNATION",xL,y,1);SP("MONTANT HT",xA,y,1,true);y+=2.5;doc.setDrawColor(...GRAPH);doc.setLineWidth(.45);doc.line(M,y,W-M,y);y+=5.5;};
+  const need=h=>{if(y+h>H-60){doc.addPage();topBar();y=18;head();}};
+  head();
+  G.items.forEach((it,k)=>{const routeL=doc.splitTextToSize(pdfT(it.route),xA-xL-34);const h=5*routeL.length+(it.det?it.det.length*4.6+6:0)+3;need(h);
+    if(k){doc.setDrawColor(...LINE);doc.setLineWidth(.25);doc.line(M,y-4,W-M,y-4);}
+    doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...INK);T(fmtK(it.d).slice(0,5),xD,y);
+    doc.setFont("helvetica","bold");routeL.forEach((l,j)=>doc.text(l,xL,y+j*5));
+    if(it.det){const tw=doc.getTextWidth(routeL[routeL.length-1]);doc.setFont("helvetica","normal");doc.setFontSize(6.5);doc.setTextColor(...VIO);T("DÉTAIL",xL+tw+3,y+(routeL.length-1)*5);
+      y+=5*routeL.length;doc.setFontSize(8.5);doc.setTextColor(...MUT);
+      it.det.forEach(([l,a])=>{T(l,xL+5,y);T(E(a),xA,y,{align:"right"});y+=4.6;});
+      doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(...INK);T("Total course",xL+5,y+.6);T(E(it.ht),xA,y+.6,{align:"right"});y+=8.5;}
+    else{doc.setFont("helvetica","normal");T(E(it.ht),xA,y,{align:"right"});y+=5*routeL.length+3.5;}});
+  /* totaux */
+  need(30);y+=2;const tx=W-M-72;
+  doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(...INK);T("Total HT",tx,y);T(E(G.ht),xA,y,{align:"right"});y+=6.5;
+  doc.setTextColor(...MUT);T("TVA "+CA_TVA+" %",tx,y);T(E(G.tva),xA,y,{align:"right"});y+=3;doc.setDrawColor(...LINE);doc.setLineWidth(.3);doc.line(tx,y,xA,y);y+=7;
+  doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(...GRAPH);T("Total TTC",tx,y);T(E(G.ttc),xA,y,{align:"right"});
+  const tw=doc.getTextWidth(E(G.ttc));doc.setDrawColor(...GOLD);doc.setLineWidth(.7);doc.line(xA-tw,y+1.6,xA,y+1.6);
+  /* règlement */
+  const pay=[];if(fr.iban)pay.push(["Par virement – IBAN",fr.iban,true]);if(G.dueTxt)pay.push(["Échéance",G.dueTxt]);pay.push(["Référence à indiquer","Facture "+G.no]);
+  const rows=Math.ceil(pay.length/2);const bh=12+rows*10;let by=H-22-bh;if(by<y+10){doc.addPage();topBar();by=24;}
+  doc.setDrawColor(...LINE);doc.setLineWidth(.3);doc.roundedRect(M,by,W-2*M,bh,2,2,"S");
+  doc.setFont("helvetica","bold");doc.setFontSize(7.5);doc.setTextColor(...GOLD);doc.setCharSpace(1.2);T("RÈGLEMENT",M+5,by+6.5);doc.setCharSpace(0);
+  pay.forEach(([k,v,mono],i)=>{const cx=M+5+(i%2)*((W-2*M-10)/2),cy=by+13+Math.floor(i/2)*10;doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...MUT);T(k,cx,cy);
+    doc.setFont(mono?"courier":"helvetica",mono?"bold":"normal");doc.setFontSize(mono?9:9);doc.setTextColor(...INK);T(v,cx,cy+4.6);});
+  /* pied de page */
+  doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(154,150,140);
+  const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);T(["Taxi N°"+fr.lic+" Monaco",fr.name,fr.adr].filter(Boolean).join(" · "),W/2,H-12,{align:"center"});T("Facture "+G.no+(n>1?" · page "+p+"/"+n:""),W/2,H-8,{align:"center"});}
+  return doc.output("blob");}
+
+/* ---------- logo ---------- */
+function pickLogo(){const i=document.createElement("input");i.type="file";i.accept="image/png,image/jpeg,image/webp";
+  i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;try{const im=await loadImg(f);const s=Math.min(1,600/im.width,300/im.height);const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
+    const png=f.type==="image/png"||f.type==="image/webp";const x=c.getContext("2d");if(!png){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);}x.drawImage(im,0,0,c.width,c.height);
+    const url=c.toDataURL(png?"image/png":"image/jpeg",.9);if(!LS.set("logo",url))return;logo=url;setFac({useLogo:true});renderSet();toast("Logo enregistré");}catch(e){toast("Image illisible");}};i.click();}
 
 /* ================= ANNÉES : comparaison d'une année sur l'autre, récapitulatif annuel ================= */
 let yrSel=null,clYear=null;
@@ -2658,6 +2995,29 @@ function renderSet(){
     '<label class="field"><span>Email du soir (destinataire)</span><input class="tagin" id="stEmail" type="email" inputmode="email" value="'+esc(profile.email||"")+'" placeholder="adresse@exemple.com"></label>'+
     '<div class="note">L’email du soir se prépare à la « Fin de journée » : PDF + Excel + factures du jour + copie des données, via le menu Partager → Mail.</div>'+
     '<button class="btn pri sm" id="stProfSave" type="button">Enregistrer le profil</button></section>';
+  {const F=fac();const D=F.due;const fi=(id,l,v,ph,attr)=>'<label class="field"><span>'+l+'</span><input class="tagin" id="'+id+'" value="'+esc(v)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+(attr||'')+'></label>';
+  h+='<section class="card" id="stFacSec"><div class="label">Ma facture</div>'+
+    '<div class="sub">Mes coordonnées</div>'+
+    '<div class="two">'+fi("stFPrenom","Prénom",F.prenom,"Ex. Jean")+fi("stFTel","Téléphone",F.tel,"+377 6…",' type="tel" inputmode="tel"')+'</div>'+
+    fi("stFEmail","Email sur les factures",F.email,profile.email||"adresse@exemple.com",' type="email" inputmode="email"')+
+    fi("stFAdr","Adresse postale",F.adr,"Ex. 12 rue …, 98000 Monaco")+
+    fi("stFIban","IBAN",F.iban,"MC58 …",' autocapitalize="characters"')+
+    '<div class="sub">Champs personnalisés (facultatif)</div>'+F.cust.map((c,i)=>'<div class="two"><input class="tagin" id="stFcl'+i+'" value="'+esc(c.l)+'" placeholder="Intitulé (ex. N° TVA)"><input class="tagin" id="stFcv'+i+'" value="'+esc(c.v)+'" placeholder="Valeur"></div>').join("")+
+    '<div class="note">Enregistré automatiquement. Tout reste sur ce téléphone.</div>'+
+    '<div class="sub">Facture d’une course (dans le taxi)</div>'+
+    '<div class="note">Le n° de taxi figure toujours sur la facture. Le reste est à ton choix.</div>'+
+    sw("stFShowP",F.showPrenom,"Afficher mon prénom",F.prenom?F.prenom:"Renseigne ton prénom ci-dessus")+
+    sw("stFShowT",F.showTel,"Afficher mon téléphone",F.tel?F.tel+" · pour que le client te rappelle":"Renseigne ton téléphone ci-dessus")+
+    sw("stFShowC",F.showCentrale,"Téléphone de la centrale",F.centrale)+
+    (F.showCentrale?fi("stFCtr","Numéro de la centrale",F.centrale,CENTRALE_DEF,' type="tel" inputmode="tel"'):'')+
+    '<div class="sub">Facture client (plusieurs courses)</div>'+
+    '<div class="note">Nom et n° de taxi viennent du profil ; téléphone, email, adresse, IBAN et champs personnalisés de « Mes coordonnées ». Pas de numéro de centrale sur cette facture.</div>'+
+    '<div class="logoprev"><span class="lg">'+(logo?'<img src="'+logo+'" alt="Logo">':'Pas de logo')+'</span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn sec sm" type="button" id="stFLogo">'+(logo?"Changer le logo":"Ajouter un logo")+'</button>'+(logo?'<button class="btn dng sm" type="button" id="stFLogoX">Retirer</button>':'')+'</span></div>'+
+    (logo?sw("stFUseL",F.useLogo,"Logo sur les factures client"):'')+
+    '<div class="note">Image PNG ou JPG, idéalement en largeur (2 × plus large que haute). Archiv la réduit toute seule.</div>'+
+    '<div class="field"><span>Échéance proposée par défaut</span><div class="chipsel sm" id="stFDue">'+[["none","Aucune"],["rec","À réception"],["days","À X jours"],["free","Texte libre"]].map(([k,l])=>'<button type="button" data-due="'+k+'" aria-pressed="'+(D.k===k)+'">'+l+'</button>').join("")+'</div></div>'+
+    (D.k==="days"?fi("stFDueN","Nombre de jours",D.n,"30",' inputmode="numeric"'):'')+(D.k==="free"?fi("stFDueT","Texte de l’échéance",D.txt,"Ex. Paiement fin de mois"):'')+
+    '</section>';}
   h+='<section class="card vi"><div class="label">Van</div>'+sw("stVan",profile.van,"J’ai un van","Bouton Van sur la page Course, compteur mensuel et annuel")+
     (profile.van?'<label class="field"><span>Majoration van (%) · sauf l’annulation</span><div class="emrow"><input class="tagin" id="stVanPct" inputmode="decimal" value="'+esc(profile.vanPct)+'"><button class="btn sec sm" id="stVanOk" type="button">OK</button></div></label><div class="note">Exemple : 25 € devient '+esc(eur(vanAmt(25),true))+' en van.</div>':'')+'</section>';
   h+='<section class="card"><div class="label">Grille tarifaire</div><div class="note">Montant de départ → communes proposées. '+nd+' / '+MAX_DIRECT+' boutons directs sur la page Course. Touche une ligne pour la modifier.</div><div class="list">'+
@@ -2686,6 +3046,15 @@ function renderSet(){
   if(PERSO)h=h.replace('<section class="card vi"><div class="label">Van',amSection()+'<section class="card vi"><div class="label">Van');
   V.innerHTML=h;wireSet();if(PERSO)amWire();}
 function wireSet(){
+  {const V=$("viewSet");const map={stFPrenom:"prenom",stFTel:"tel",stFEmail:"email",stFAdr:"adr",stFIban:"iban",stFCtr:"centrale"};
+    Object.keys(map).forEach(id=>{const el=$(id);if(el)el.onchange=()=>{let v=el.value.trim();if(id==="stFIban")v=v.toUpperCase().replace(/\s+/g," ");if(id==="stFEmail"&&v&&!validEmail(v)){toast("Adresse email invalide");return;}setFac({[map[id]]:v});toast("Enregistré");};});
+    [0,1,2].forEach(i=>["l","v"].forEach(k=>{const el=$("stFc"+k+i);if(el)el.onchange=()=>{const c=fac().cust;c[i][k]=el.value.trim();setFac({cust:c});toast("Enregistré");};}));
+    const tg=(id,key)=>{if($(id))$(id).onclick=()=>{setFac({[key]:!fac()[key]});renderSet();};};tg("stFShowP","showPrenom");tg("stFShowT","showTel");tg("stFShowC","showCentrale");tg("stFUseL","useLogo");
+    if($("stFLogo"))$("stFLogo").onclick=pickLogo;
+    if($("stFLogoX"))$("stFLogoX").onclick=()=>armBtn($("stFLogoX"),"Confirmer",()=>{logo=null;LS.del("logo");renderSet();toast("Logo retiré");});
+    $("stFDue").querySelectorAll("[data-due]").forEach(b=>b.onclick=()=>{const D=fac().due;D.k=b.dataset.due;setFac({due:D});renderSet();});
+    if($("stFDueN"))$("stFDueN").onchange=()=>{const D=fac().due;D.n=Math.max(0,parseInt($("stFDueN").value,10)||0);setFac({due:D});toast("Enregistré");};
+    if($("stFDueT"))$("stFDueT").onchange=()=>{const D=fac().due;D.txt=$("stFDueT").value.trim();setFac({due:D});toast("Enregistré");};}
   $("stProfSave").onclick=()=>{const em=$("stEmail").value.trim();if(em&&!validEmail(em)){toast("Adresse email invalide");return;}
     if(!$("stName").value.trim()||!$("stLic").value.trim()){toast("Nom et n° de licence obligatoires");return;}
     Object.assign(profile,{name:$("stName").value.trim(),lic:$("stLic").value.trim(),plate:$("stPlate").value.trim().toUpperCase(),email:em});save("profile");toast("Profil enregistré");};
