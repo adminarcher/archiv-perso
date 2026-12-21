@@ -451,6 +451,8 @@ a.btn{text-decoration:none;text-align:center;display:inline-flex;align-items:cen
 .ride .ib.lkb{border-color:var(--violet-line,var(--line));color:var(--violet)}.ride .ib.lkb.done{background:var(--violet-bg,transparent)}
 .crow .cv .ea.neg{color:var(--violet)}
 .kpis2{display:grid;gap:8px}
+.madbox{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--violet-line);border-radius:12px}.madbox .madl{align-self:center;font-weight:600}.madd{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}.madd input{width:70px;text-align:center}
+.dsmad{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
 .orow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
 .gvit{border:1px solid var(--line-soft);border-radius:12px;background:var(--deep);overflow:hidden}
 .gvit.on{border-color:var(--gold-line)}
@@ -705,6 +707,8 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
   <div class="dests" id="dsMain"></div>
   <div id="dsMoreBox" class="wrap" style="gap:8px"><div class="label">Avec le trafic</div><div class="dests sm" id="dsMore"></div></div>
   <button class="btn sec" id="dsOther" type="button">Autre ville…</button>
+  <button class="btn sec" id="dsMad" type="button">⏱ Mise à disposition (MAD)</button>
+  <div id="dsMadBox" class="wrap" style="gap:8px" hidden><div class="label">Durée de la mise à disposition</div><div class="dsmad"><input class="tagin num" id="dsMadH" inputmode="numeric" placeholder="heures" aria-label="Heures"><input class="tagin num" id="dsMadM" inputmode="numeric" placeholder="minutes" aria-label="Minutes"><button class="btn pri sm" id="dsMadGo" type="button">OK</button></div><div class="note">La course est enregistrée comme mise à disposition, avec sa durée.</div></div>
   <div id="dsOtherBox" class="wrap" style="gap:8px" hidden>
     <div class="dests sm" id="dsRecent"></div>
     <div class="emrow"><input class="tagin" id="dsOtherIn" type="text" placeholder="Nom de la ville" autocomplete="off" aria-label="Nom de la ville"><button class="btn pri sm" id="dsOtherGo" type="button">OK</button></div>
@@ -955,6 +959,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
   <div class="label">Autres lignes</div>
   <div class="list" id="ivStops"></div>
   <div class="row3"><button class="btn sec sm" id="ivAddStop" type="button">＋ Dépose interm.</button><button class="btn sec sm" id="ivAddAR" type="button">＋ Aller / retour</button></div>
+  <button class="btn sec sm" id="ivAddMad" type="button">＋ Mise à disposition</button>
   <div class="card" style="gap:6px"><div class="mini" id="ivCalc"></div></div>
   <button class="savebtn" id="ivMake" type="button"><span class="sl">Créer la facture</span><span class="sr" id="ivMakeR"></span></button>
 </div></div>
@@ -978,7 +983,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
 "use strict";
 /* ================= ARCHIV · noyau ================= */
 const PERSO=true; // remplacé par true pour la version perso
-const APPV="1.5.1";
+const APPV="1.6.0";
 const CONTACT="Noaro.taxi@gmail.com";
 const APP_URL_DEFAULT=PERSO?"https://adminarcher.github.io/archiv-perso/":"https://adminarcher.github.io/archiv/";
 const APP_NAME=PERSO?"Archiv Perso":"Archiv";
@@ -1191,7 +1196,7 @@ $("goBtn").onclick=()=>{if(active){toast("Course en cours : saisis le montant pu
 $("abortBtn").onclick=()=>{const b=$("abortBtn");
   if(!b.classList.contains("armed")){b.classList.add("armed");toast("Touche encore ✕ pour annuler le départ");setTimeout(()=>b.classList.remove("armed"),3000);return;}
   b.classList.remove("armed");active=null;LS.del("active");renderGo();toast("Départ annulé");};
-function resetForm(keep){if(!keep){active=null;LS.del("active");}Object.assign(form,{a:null,base:null,x:false,xs:"app",v:false,dest:null,c:"",g:null,y:null});$("amount").value="";renderChips();renderForm();renderGo();}
+function resetForm(keep){if(!keep){active=null;LS.del("active");}Object.assign(form,{a:null,base:null,x:false,xs:"app",v:false,dest:null,mad:null,c:"",g:null,y:null});$("amount").value="";renderChips();renderForm();renderGo();}
 $("saveBtn").onclick=()=>{if($("saveBtn").disabled)return;if(form.x||form.dest)commitRide();else openDest();};
 function commitRide(){
   const now=new Date();const st=active&&active.start?new Date(active.start):null;
@@ -1202,7 +1207,7 @@ function commitRide(){
     r.cln=(RR.clientName||"Client")+" (via "+fromName(RR)+")";if(RR.pay==="collegue"&&!(r.x&&!(r.a>0)))r.npt=1;}}
   if(active&&active.cl){const c=cliById(active.cl);r.cl=active.cl;r.cln=c?cliName(c):(active.cln||"");if(c&&c.mode==="compte"&&!(r.x&&!(r.a>0)))r.np=1;if(active.rs)r.rs=active.rs;}
   if(PERSO&&!form.x){if(form.c)r.c=form.c;if(form.g)r.g=form.g;if(form.y)r.y=form.y;}
-  if(!form.x){if(st)r.dur=Math.max(1,Math.round((now-st)/60000));if(form.v)r.v=1;if(form.dest)r.dest=form.dest;}
+  if(!form.x){if(st)r.dur=Math.max(1,Math.round((now-st)/60000));if(form.v)r.v=1;if(form.dest)r.dest=form.dest;if(form.mad&&form.dest==="Mise à disposition")r.mad=form.mad;}
   days[k]=(days[k]||[]).concat([r]);save("days");
   if(r.rs){const R=resas.find(x=>x.id===r.rs);if(R){R.st=r.x?"annulee":"faite";R.ride={d:k,id:r.id};save("resas");}}
   resetForm();renderDay();
@@ -1219,8 +1224,11 @@ function openDest(){
   $("dsMainLbl").hidden=!M.children.length;
   const X=$("dsMore");X.innerHTML="";c.more.forEach(n=>X.appendChild(destBtn(n,"sm")));$("dsMoreBox").hidden=!c.more.length;
   const C=$("dsRecent");C.innerHTML="";customDests().filter(n=>!c.learned.includes(n)).forEach(n=>C.appendChild(destBtn(n,"sm")));
-  $("dsOtherIn").value="";$("dsOtherBox").hidden=!!M.children.length;
+  $("dsOtherIn").value="";$("dsOtherBox").hidden=!!M.children.length;$("dsMadBox").hidden=true;
   $("destSheet").hidden=false;}
+$("dsMad").onclick=()=>{const m=active&&active.start?Math.max(1,Math.round((Date.now()-active.start)/60000)):0;$("dsMadH").value=m?String(Math.floor(m/60)):"";$("dsMadM").value=m?String(m%60):"";$("dsMadBox").hidden=false;$("dsMadH").focus();};
+$("dsMadGo").onclick=()=>{const m=(parseInt($("dsMadH").value,10)||0)*60+(parseInt($("dsMadM").value,10)||0);if(!(m>0)){toast("Indique la durée de la mise à disposition");return;}
+  form.dest="Mise à disposition";form.mad=m;$("destSheet").hidden=true;commitRide();};
 $("dsOther").onclick=()=>{$("dsOtherBox").hidden=false;$("dsOtherIn").focus();};
 $("dsOtherGo").onclick=()=>{const v=$("dsOtherIn").value.trim();if(!v){toast("Tape le nom de la ville");return;}pickDest(v);};
 $("dsOtherIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("dsOtherGo").click();}});
@@ -1260,7 +1268,7 @@ function renderDay(){
     row.querySelector("[data-lk]").onclick=()=>openLink(k,r.id);
     const ib=row.querySelector(".ib:not([data-lk])");if(ib)ib.onclick=()=>{$("daySheet").hidden=true;if(r.inv)showInvQr(k,r.id);else openInvoice(k,r.id);};
     const B=row.querySelector("b");B.textContent=eur(r.a,true)+" · "+hh(r.t);if(r.v){const v=document.createElement("span");v.className="vb";v.textContent="VAN";B.appendChild(v);}
-    row.querySelector("small").innerHTML=(r.x?"<em>Course annulée · "+annSrc(r)+"</em>":(r.dur?r.dur+" min · ":"")+"<em>"+esc(destOf(r))+"</em>")+(r.cl?" · "+esc(r.cln||"client")+(r.np?" (en compte)":""):"")+(r.ptk?" · via "+esc(ptName(r.ptk))+(r.npt?" (à encaisser)":""):"");
+    row.querySelector("small").innerHTML=(r.x?"<em>Course annulée · "+annSrc(r)+"</em>":(r.dur?r.dur+" min · ":"")+"<em>"+esc(destOf(r))+(r.mad?" "+fmtHM(r.mad):"")+"</em>")+(r.cl?" · "+esc(r.cln||"client")+(r.np?" (en compte)":""):"")+(r.ptk?" · via "+esc(ptName(r.ptk))+(r.npt?" (à encaisser)":""):"");
     const btn=row.querySelector(".x");
     btn.onclick=()=>{if(btn.dataset.armed){days[k]=(days[k]||[]).filter(z=>z.id!==r.id);if(!days[k].length)delete days[k];save("days");renderAll();toast("Course supprimée");}
       else{btn.dataset.armed="1";btn.textContent="Suppr. ?";btn.style.color="var(--red)";setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent="×";btn.style.color="";}},3000);}};
@@ -2304,7 +2312,8 @@ $("rideView").addEventListener("pointerdown",e=>{if(!e.target.closest("#invBar")
 
 function openInvoice(d,id){const r=rideOf(d,id);if(!r)return;const I=r.inv||null;
   const dest=r.dest||zoneOf(baseOf(r))||"";
-  ivCtx={d,id,from:I?I.f:"Monaco",to:I?I.t:dest,base:I?I.b:null,extras:I&&I.i?I.i.map(x=>({k:/^aller/i.test(x[0])?"ar":"stop",l:x[0],a:x[1]})):[],baseTouched:!!I,wait:null};
+  ivCtx={d,id,from:I?I.f:"Monaco",to:I?I.t:dest,base:I?I.b:null,extras:I&&I.i?I.i.map(x=>({k:/^aller/i.test(x[0])?"ar":/^mise/i.test(x[0])?"mad":"stop",l:x[0],a:x[1],m:x[2]||null,at:true})):[],baseTouched:!!I,wait:null};
+  if(!I&&r.mad){ivCtx.to="Monaco";ivCtx.base=0;ivCtx.baseTouched=true;ivCtx.extras=[{k:"mad",l:"Mise à disposition",m:r.mad,a:r2(r.a),at:true}];}
   if(I){const sx=(I.i||[]).reduce((t,x)=>t+(+x[1]||0),0);if(Math.abs(I.b+I.w+sx-r.a)>0.005)ivCtx.wait=I.w;}
   if(!I&&norm(dest)===norm("Aéroport de Nice"))ivCtx.from="Monaco";
   $("ivTitle").textContent=I?"Facture "+I.no:"Facture";
@@ -2328,12 +2337,16 @@ $("ivBase").addEventListener("input",()=>{ivCtx.base=num($("ivBase").value);ivCt
 $("ivWait").addEventListener("input",()=>{const v=$("ivWait").value.trim();ivCtx.wait=v===""?null:num(v);renderInv();});
 $("ivWaitAuto").onclick=()=>{ivCtx.wait=null;$("ivWait").value="";renderInv();};
 $("ivAddStop").onclick=()=>{ivCtx.extras.push({k:"stop",l:"Dépose intermédiaire",a:null});renderStops();renderInv();const ins=$("ivStops").querySelectorAll("input[data-a]");if(ins.length)ins[ins.length-1].focus();};
+$("ivAddMad").onclick=()=>{ivCtx.extras.push({k:"mad",l:"Mise à disposition",m:null,a:null});renderStops();renderInv();const h=$("ivStops").querySelector('[data-ivmh="'+(ivCtx.extras.length-1)+'"]');if(h)h.focus();};
 $("ivAddAR").onclick=()=>{ivCtx.extras.push({k:"ar",l:"Aller / retour",a:null});renderStops();renderInv();const ins=$("ivStops").querySelectorAll("input[data-a]");if(ins.length)ins[ins.length-1].focus();};
-function renderStops(){const L=$("ivStops");L.innerHTML=ivCtx.extras.map((x,i)=>'<div class="stoprow"><input class="tagin" data-l="'+i+'" value="'+esc(x.l)+'" aria-label="Libellé"><input class="tagin num" data-a="'+i+'" inputmode="decimal" placeholder="€" value="'+(x.a!=null?String(x.a).replace(".",","):"")+'" aria-label="Montant"><button class="btn sec sm" type="button" data-rm="'+i+'" aria-label="Retirer">✕</button></div>').join("")||'<div class="note">Aucun : ajoute une dépose intermédiaire ou un aller / retour si besoin.</div>';}
-$("ivStops").addEventListener("input",e=>{const t=e.target;if(t.dataset.l!=null)ivCtx.extras[+t.dataset.l].l=t.value;if(t.dataset.a!=null)ivCtx.extras[+t.dataset.a].a=num(t.value);renderInv();});
+function renderStops(){const L=$("ivStops");L.innerHTML=ivCtx.extras.map((x,i)=>x.k==="mad"?madRowHtml(i,x,"iv"):'<div class="stoprow"><input class="tagin" data-l="'+i+'" value="'+esc(x.l)+'" aria-label="Libellé"><input class="tagin num" data-a="'+i+'" inputmode="decimal" placeholder="€" value="'+(x.a!=null?String(x.a).replace(".",","):"")+'" aria-label="Montant"><button class="btn sec sm" type="button" data-rm="'+i+'" aria-label="Retirer">✕</button></div>').join("")||'<div class="note">Aucun : ajoute une dépose intermédiaire, un aller / retour ou une mise à disposition si besoin.</div>';}
+$("ivStops").addEventListener("input",e=>{const t=e.target;if(t.dataset.l!=null)ivCtx.extras[+t.dataset.l].l=t.value;if(t.dataset.a!=null){const x=ivCtx.extras[+t.dataset.a];x.a=num(t.value);x.at=true;}
+  if(t.dataset.ivmh!=null||t.dataset.ivmm!=null){const i=+(t.dataset.ivmh!=null?t.dataset.ivmh:t.dataset.ivmm);const x=ivCtx.extras[i];x.m=madMin($("ivStops"),"iv",i);madAuto(x,$("ivStops").querySelector('[data-a="'+i+'"]'));}
+  renderInv();});
 $("ivStops").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;ivCtx.extras.splice(+b.dataset.rm,1);renderStops();renderInv();});
 function invCalc(){const r=rideOf(ivCtx.d,ivCtx.id);const ride=r2(r.a);const b=r2(ivCtx.base||0);const ex=ivCtx.extras.filter(x=>x.a>0);const sx=r2(ex.reduce((t,x)=>t+x.a,0));
-  const manual=ivCtx.wait!=null;const w=manual?r2(ivCtx.wait):r2(ride-b-sx);const tot=manual?r2(b+w+sx):ride;return {ride,tot,b,ex,sx,w,manual};}
+  const manual=ivCtx.wait!=null;let w=manual?r2(ivCtx.wait):r2(ride-b-sx);let tot=manual?r2(b+w+sx):ride;
+  if(!manual&&w<0&&ex.some(x=>x.k==="mad")){w=0;tot=r2(b+sx);}return {ride,tot,b,ex,sx,w,manual};}
 function renderInv(){
   $("ivFromSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(norm(b.dataset.f)===norm(ivCtx.from))));
   const v=norm(ivCtx.to);$("ivToQuick").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(norm(b.dataset.to)===v)));
@@ -2344,13 +2357,13 @@ function renderInv(){
   $("ivWaitNote").textContent=C.manual?"Montant saisi à la main.":"Calculé tout seul : montant de la course − prix de base − autres lignes. Tape un montant pour le changer.";
   $("ivCalc").innerHTML='<div class="r"><span>Prix de base</span><span>'+esc(eur(C.b,true))+'</span></div>'+
     '<div class="r"><span>Attente / trafic'+(C.manual?'':' (auto)')+'</span><span style="color:'+(C.w<0?'var(--red-fg)':'inherit')+'">'+esc(eur(Math.max(0,C.w),true))+'</span></div>'+
-    C.ex.map(x=>'<div class="r"><span>'+esc(x.l||"Supplément")+'</span><span>'+esc(eur(x.a,true))+'</span></div>').join("")+
+    C.ex.map(x=>'<div class="r"><span>'+esc(x.k==="mad"?madLabel(x.m):(x.l||"Supplément"))+'</span><span>'+esc(eur(x.a,true))+'</span></div>').join("")+
     '<div class="r"><span><b>Total TTC</b> · dont TVA 10 %</span><span><b>'+esc(eur(C.tot,true))+'</b> · '+esc(eur(C.tot-C.tot/1.1,true))+'</span></div>'+
     (Math.abs(C.tot-C.ride)>0.005?'<div class="r"><span style="color:var(--warn)">Le montant de la course passera de '+esc(eur(C.ride,true))+' à '+esc(eur(C.tot,true))+'</span><span></span></div>':'');
-  const ok=C.b>0&&C.w>=0&&ivCtx.from.trim()&&ivCtx.to.trim();$("ivMake").disabled=!ok;
-  $("ivMakeR").textContent=!(C.b>0)?"prix de base":C.w<0?"base + suppléments > total":!ivCtx.from.trim()||!ivCtx.to.trim()?"départ et arrivée":"total "+eur(C.tot,true);}
+  const hasMad=C.ex.some(x=>x.k==="mad");const ok=(C.b>0||hasMad)&&C.w>=0&&ivCtx.from.trim()&&ivCtx.to.trim();$("ivMake").disabled=!ok;
+  $("ivMakeR").textContent=!(C.b>0||hasMad)?"prix de base":C.w<0?"base + suppléments > total":!ivCtx.from.trim()||!ivCtx.to.trim()?"départ et arrivée":"total "+eur(C.tot,true);}
 $("ivMake").onclick=()=>{if($("ivMake").disabled)return;const r=rideOf(ivCtx.d,ivCtx.id);if(!r)return;const C=invCalc();
-  const rt=(r.t||"00:00");const inv={no:r.inv?r.inv.no:nextInvNo(),d:ivCtx.d+"T"+(r.f||rt),f:ivCtx.from.trim(),t:ivCtx.to.trim(),b:C.b,w:Math.max(0,C.w),tot:C.tot,i:C.ex.map(x=>[(x.l||"").trim()||(x.k==="ar"?"Aller / retour":"Dépose intermédiaire"),r2(x.a)])};
+  const rt=(r.t||"00:00");const inv={no:r.inv?r.inv.no:nextInvNo(),d:ivCtx.d+"T"+(r.f||rt),f:ivCtx.from.trim(),t:ivCtx.to.trim(),b:C.b,w:Math.max(0,C.w),tot:C.tot,i:C.ex.map(x=>x.k==="mad"?[madLabel(x.m),r2(x.a),Math.round(+x.m||0)]:[(x.l||"").trim()||(x.k==="ar"?"Aller / retour":"Dépose intermédiaire"),r2(x.a)])};
   if(!inv.i.length)delete inv.i;
   const patch={inv};if(Math.abs(C.tot-C.ride)>0.005)patch.a=C.tot;
   setRide(ivCtx.d,ivCtx.id,patch);$("invSheet").hidden=true;renderDay();showInvQr(ivCtx.d,ivCtx.id);};
@@ -2366,7 +2379,7 @@ $("iqShare").onclick=async()=>{if(navigator.share){try{await navigator.share({ti
 
 /* ================= COURSES EN COMPTE : liens, dettes entre taxis, factures client ================= */
 const CENTRALE_DEF="+377 93 15 01 01";
-function fac(){const d={prenom:"",tel:"",showPrenom:false,showTel:false,showCentrale:true,centrale:CENTRALE_DEF,email:"",adr:"",iban:"",cust:[{l:"",v:""},{l:"",v:""},{l:"",v:""}],due:{k:"rec",n:30,txt:""},useLogo:true};
+function fac(){const d={prenom:"",tel:"",showPrenom:false,showTel:false,showCentrale:true,centrale:CENTRALE_DEF,email:"",adr:"",iban:"",cust:[{l:"",v:""},{l:"",v:""},{l:"",v:""}],due:{k:"rec",n:30,txt:""},useLogo:true,madRate:null};
   const f=Object.assign(d,own(settings.fac)||{});if(!Array.isArray(f.cust))f.cust=d.cust;while(f.cust.length<3)f.cust.push({l:"",v:""});f.due=Object.assign({k:"rec",n:30,txt:""},f.due||{});return f;}
 function setFac(patch){settings.fac=Object.assign(fac(),patch);save("settings");}
 function ptName(key){if(!key)return "Collègue";if(key.startsWith("f:"))return key.slice(2)||"Collègue";const p=partById(key.slice(2));return p?p.nom:"Partenaire supprimé";}
@@ -2379,6 +2392,15 @@ function setOwe(id,patch){const o=owes.find(x=>x.id===id);if(!o)return;Object.ke
 function ptBalance(key){const a=sumA(owedOf(key)),b=sumA(owesOf(key,true));return {in:a,out:b,net:r2(a-b)};}
 function ptFreeKeys(){return [...new Set(allRides().filter(r=>r.ptk&&r.ptk.startsWith("f:")).map(r=>r.ptk).concat(owes.filter(o=>o.pk&&o.pk.startsWith("f:")).map(o=>o.pk)))];}
 function netTxt(B){return B.net>0.004?"te doit "+eur(B.net,true):B.net<-0.004?"tu lui dois "+eur(-B.net,true):"comptes à jour";}
+
+/* ---------- mise à disposition (MAD) ---------- */
+function fmtHM(m){m=Math.round(+m||0);const h=Math.floor(m/60),n=m%60;return h?h+" h"+(n?" "+String(n).padStart(2,"0"):""):n+" min";}
+function madLabel(m){return "Mise à disposition"+((+m||0)>0?" – "+fmtHM(m):"");}
+function madRowHtml(key,x,pfx){const m=+x.m||0;
+  return '<div class="madbox"><div class="stoprow"><span class="madl">Mise à disposition</span><input class="tagin num" '+(pfx==="iv"?'data-a':'data-la')+'="'+key+'" inputmode="decimal" placeholder="€" aria-label="Montant TTC" value="'+(x.a!=null?esc(String(x.a).replace(".",",")):"")+'"><button class="btn sec sm" type="button" '+(pfx==="iv"?'data-rm':'data-lrm')+'="'+key+'" aria-label="Retirer">✕</button></div>'+
+    '<div class="madd"><span>Durée</span><input class="tagin num" data-'+pfx+'mh="'+key+'" inputmode="numeric" placeholder="0" aria-label="Heures" value="'+(m?Math.floor(m/60):"")+'"><span>h</span><input class="tagin num" data-'+pfx+'mm="'+key+'" inputmode="numeric" placeholder="00" aria-label="Minutes" value="'+(m?m%60:"")+'"><span>min</span></div></div>';}
+function madMin(root,pfx,key){const h=root.querySelector('[data-'+pfx+'mh="'+key+'"]'),n=root.querySelector('[data-'+pfx+'mm="'+key+'"]');return (parseInt(h&&h.value,10)||0)*60+(parseInt(n&&n.value,10)||0);}
+function madAuto(x,amtInput){const rate=+fac().madRate||0;if(rate>0&&!x.at&&x.m>0){x.a=r2(rate*x.m/60);if(amtInput)amtInput.value=String(x.a).replace(".",",");}}
 
 /* ---------- relier une course (liste du CA journée) ---------- */
 let lk=null;
@@ -2504,8 +2526,10 @@ $("cfPane").addEventListener("click",e=>{const b=e.target.closest("[data-owt],[d
 /* ---------- facture client groupée ---------- */
 let gv=null;
 function itemOfRide(r){const inv=r.inv;const dest=destOf(r);
-  const route=inv?(inv.f+" → "+inv.t):(norm(dest)===norm("Monaco")?"Monaco":"Monaco → "+dest);
-  let lines;if(inv){lines=[{l:"Prix de la course",a:inv.b}].concat((inv.i||[]).map(x=>({l:x[0],a:x[1]})));}
+  const madOnly=inv&&!(inv.b>0)&&inv.i&&inv.i.length===1&&/^mise/i.test(inv.i[0][0]);
+  const route=madOnly?inv.i[0][0]:inv?(inv.f+" → "+inv.t):r.mad?madLabel(r.mad):(norm(dest)===norm("Monaco")?"Monaco":"Monaco → "+dest);
+  let lines;if(inv){lines=(inv.b>0||!(inv.i&&inv.i.length)?[{l:"Prix de la course",a:inv.b}]:[]).concat((inv.i||[]).map(x=>/^mise/i.test(x[0])?{l:"Mise à disposition",a:x[1],mad:true,m:x[2]||null,at:true}:{l:x[0],a:x[1]}));}
+  else if(r.mad){lines=[{l:"Mise à disposition",a:r2(r.a),mad:true,m:r.mad,at:true}];}
   else{let b=baseFare("Monaco",dest,r.v);if(b==null||b>r.a)b=r.a;lines=[{l:"Prix de la course",a:b}];}
   return {ref:"r|"+r.d+"|"+r.id,d:r.d,t:r.t,a:r2(r.a),route,mode:"tot",lines,info:dest};}
 function itemOfOwe(o){return {ref:"o|"+o.id,d:o.d,t:o.t,a:r2(o.a),route:o.dest||"Course",mode:"tot",lines:[{l:"Prix de la course",a:o.a}],info:(o.dest||"Course")+" · par "+ptName(o.pk)};}
@@ -2524,9 +2548,9 @@ function gvItemHtml(it,i){const auto=gvAuto(it);
   let h='<div class="gvit'+(it.sel?' on':'')+'"><button class="gvsel" type="button" data-sel="'+i+'" aria-pressed="'+!!it.sel+'"><span class="ck">✓</span><span class="rsub"><b>'+esc(fmtK(it.d))+' · '+hh(it.t)+'</b> · '+esc(it.info)+(it.unpaid?'':'<br><em>déjà payée</em>')+'</span><span class="pa">'+esc(eur(it.a,true))+'</span></button>';
   if(it.sel){h+='<div class="gvbody"><input class="tagin" data-route="'+i+'" value="'+esc(it.route)+'" placeholder="Trajet affiché sur la facture">'+
     '<div class="seg2" data-mode="'+i+'"><button type="button" data-m="tot" aria-pressed="'+(it.mode==="tot")+'">Prix total</button><button type="button" data-m="det" aria-pressed="'+(it.mode==="det")+'">Détail</button></div>';
-    if(it.mode==="det"){h+='<div class="list">'+it.lines.map((x,j)=>'<div class="stoprow"><input class="tagin" data-ll="'+i+'.'+j+'" value="'+esc(x.l)+'" aria-label="Libellé"><input class="tagin num" data-la="'+i+'.'+j+'" inputmode="decimal" placeholder="€" value="'+(x.a!=null?esc(String(x.a).replace(".",",")):"")+'" aria-label="Montant TTC"><button class="btn sec sm" type="button" data-lrm="'+i+'.'+j+'" aria-label="Retirer"'+(it.lines.length<2?' disabled':'')+'>✕</button></div>').join("")+'</div>'+
+    if(it.mode==="det"){h+='<div class="list">'+it.lines.map((x,j)=>x.mad?madRowHtml(i+'.'+j,x,"gv"):'<div class="stoprow"><input class="tagin" data-ll="'+i+'.'+j+'" value="'+esc(x.l)+'" aria-label="Libellé"><input class="tagin num" data-la="'+i+'.'+j+'" inputmode="decimal" placeholder="€" value="'+(x.a!=null?esc(String(x.a).replace(".",",")):"")+'" aria-label="Montant TTC"><button class="btn sec sm" type="button" data-lrm="'+i+'.'+j+'" aria-label="Retirer"'+(it.lines.length<2?' disabled':'')+'>✕</button></div>').join("")+'</div>'+
       '<div class="gvauto" id="gvAuto'+i+'"'+(auto<0?' style="color:var(--red-fg)"':'')+'>'+(auto<-0.004?"Les lignes dépassent le montant de la course de "+esc(eur(-auto,true)):auto>0.004?"Attente / trafic (calculé tout seul) : "+esc(eur(auto,true)):"Le détail est complet.")+'</div>'+
-      '<div class="chipsel sm"><button type="button" data-ladd="'+i+'" data-l="Aller / retour">＋ Aller / retour</button><button type="button" data-ladd="'+i+'" data-l="Dépose sur le chemin">＋ Dépose sur le chemin</button><button type="button" data-ladd="'+i+'" data-l="Attente / trafic">＋ Attente / trafic</button><button type="button" data-ladd="'+i+'" data-l="">＋ Autre ligne</button></div>'+
+      '<div class="chipsel sm"><button type="button" data-ladd="'+i+'" data-l="Aller / retour">＋ Aller / retour</button><button type="button" data-ladd="'+i+'" data-l="Dépose sur le chemin">＋ Dépose sur le chemin</button><button type="button" data-ladd="'+i+'" data-l="Attente / trafic">＋ Attente / trafic</button><button type="button" data-ladd="'+i+'" data-l="__mad">＋ Mise à disposition</button><button type="button" data-ladd="'+i+'" data-l="">＋ Autre ligne</button></div>'+
       '<div class="note">Montants TTC, comme au compteur. Ce qui manque pour arriver au montant de la course devient « Attente / trafic ». La facture affiche les montants hors taxes.</div>';}
     h+='</div>';}
   return h+'</div>';}
@@ -2547,13 +2571,15 @@ function renderGroup(){const c=cliById(gv.cl);if(!c){$("gvSheet").hidden=true;re
   h+='<section class="card"><div class="mini" id="gvTot">'+gvTotHtml(T)+'</div></section>'+
     '<button class="savebtn" id="gvMake" type="button"'+(T.n?'':' disabled')+'><span class="sl">Créer la facture</span><span class="sr" id="gvMakeR">'+(T.n?plural(T.n,"course"):"choisis des courses")+'</span></button>';
   $("gvPane").innerHTML=h;}
+function gvAutoUpd(it,i){const auto=gvAuto(it);const A=$("gvAuto"+i);if(A){A.style.color=auto<-0.004?"var(--red-fg)":"";A.textContent=auto<-0.004?"Les lignes dépassent le montant de la course de "+eur(-auto,true):auto>0.004?"Attente / trafic (calculé tout seul) : "+eur(auto,true):"Le détail est complet.";}}
 function gvTotHtml(T){return '<div class="r"><span>'+plural(T.n,"course")+' · total HT</span><span>'+esc(eur(T.ht,true))+'</span></div><div class="r"><span>TVA '+CA_TVA+' %</span><span>'+esc(eur(T.tva,true))+'</span></div><div class="r"><span><b>Total TTC</b></span><span><b>'+esc(eur(T.ttc,true))+'</b></span></div>';}
 function gvIdx(s){const [i,j]=String(s).split(".").map(Number);return {it:gv.items[i],i,j};}
 $("gvPane").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.sel!=null){const it=gv.items[+b.dataset.sel];it.sel=!it.sel;renderGroup();return;}
   if(b.closest("[data-mode]")){const it=gv.items[+b.closest("[data-mode]").dataset.mode];it.mode=b.dataset.m;renderGroup();return;}
   if(b.dataset.lrm){const {it,j}=gvIdx(b.dataset.lrm);if(it.lines.length>1)it.lines.splice(j,1);renderGroup();return;}
-  if(b.dataset.ladd!=null){const it=gv.items[+b.dataset.ladd];const auto=gvAuto(it);it.lines.push({l:b.dataset.l,a:b.dataset.l==="Attente / trafic"&&auto>0?auto:null});renderGroup();
+  if(b.dataset.ladd!=null){const it=gv.items[+b.dataset.ladd];const auto=gvAuto(it);if(b.dataset.l==="__mad"){it.lines.push({l:"Mise à disposition",a:null,mad:true,m:null});renderGroup();const h=$("gvPane").querySelector('[data-gvmh="'+b.dataset.ladd+'.'+(it.lines.length-1)+'"]');if(h)h.focus();return;}
+    it.lines.push({l:b.dataset.l,a:b.dataset.l==="Attente / trafic"&&auto>0?auto:null});renderGroup();
     const ins=$("gvPane").querySelectorAll('[data-ll^="'+b.dataset.ladd+'."]');const last=ins[ins.length-1];if(last){if(!b.dataset.l)last.focus();else{const a=$("gvPane").querySelector('[data-la="'+last.dataset.ll+'"]');if(a&&!a.value)a.focus();}}return;}
   if(b.dataset.due){gv.due.k=b.dataset.due;renderGroup();return;}
   if(b.id==="gvMore"){gv.more=!gv.more;renderGroup();return;}
@@ -2563,11 +2589,12 @@ $("gvPane").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 $("gvPane").addEventListener("input",e=>{const t=e.target;
   if(t.dataset.route!=null){gv.items[+t.dataset.route].route=t.value;return;}
   if(t.dataset.ll){const {it,j}=gvIdx(t.dataset.ll);it.lines[j].l=t.value;return;}
-  if(t.dataset.la){const {it,i,j}=gvIdx(t.dataset.la);it.lines[j].a=num(t.value);const auto=gvAuto(it);const A=$("gvAuto"+i);
+  if(t.dataset.gvmh!=null||t.dataset.gvmm!=null){const key=t.dataset.gvmh!=null?t.dataset.gvmh:t.dataset.gvmm;const {it,i,j}=gvIdx(key);const x=it.lines[j];x.m=madMin($("gvPane"),"gv",key);madAuto(x,$("gvPane").querySelector('[data-la="'+key+'"]'));gvAutoUpd(it,i);return;}
+  if(t.dataset.la){const {it,i,j}=gvIdx(t.dataset.la);it.lines[j].a=num(t.value);it.lines[j].at=true;const auto=gvAuto(it);const A=$("gvAuto"+i);
     if(A){A.style.color=auto<-0.004?"var(--red-fg)":"";A.textContent=auto<-0.004?"Les lignes dépassent le montant de la course de "+eur(-auto,true):auto>0.004?"Attente / trafic (calculé tout seul) : "+eur(auto,true):"Le détail est complet.";}return;}
   if(t.id==="gvDueN"){gv.due.n=t.value;return;}if(t.id==="gvDueT"){gv.due.txt=t.value;return;}});
 function gvLinesHT(it){/* lignes détaillées converties en HT ; la dernière absorbe l'arrondi */
-  const L=it.lines.filter(x=>(+x.a||0)>0).map(x=>({l:(x.l||"").trim()||"Supplément",a:r2(x.a)}));const auto=gvAuto(it);if(auto>0.004)L.push({l:"Attente / trafic",a:auto});
+  const L=it.lines.filter(x=>(+x.a||0)>0).map(x=>({l:x.mad?madLabel(x.m):((x.l||"").trim()||"Supplément"),a:r2(x.a)}));const auto=gvAuto(it);if(auto>0.004)L.push({l:"Attente / trafic",a:auto});
   const tot=htOf(it.a);const out=L.map(x=>[x.l,htOf(x.a)]);const s=r2(out.reduce((t,x)=>t+x[1],0));if(out.length)out[out.length-1][1]=r2(out[out.length-1][1]+tot-s);return out;}
 function makeGroup(){const c=cliById(gv.cl);if(!c)return;const S=gv.items.filter(i=>i.sel).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?-1:1);if(!S.length){toast("Choisis au moins une course");return;}
   const bad=S.find(it=>it.mode==="det"&&gvAuto(it)<-0.004);if(bad){toast("Le détail du "+fmtK(bad.d)+" dépasse le montant de la course");return;}
@@ -3007,6 +3034,8 @@ function renderSet(){
     fi("stFAdr","Adresse postale",F.adr,"Ex. 12 rue …, 98000 Monaco")+
     fi("stFIban","IBAN",F.iban,"MC58 …",' autocapitalize="characters"')+
     '<div class="sub">Champs personnalisés (facultatif)</div>'+F.cust.map((c,i)=>'<div class="two"><input class="tagin" id="stFcl'+i+'" value="'+esc(c.l)+'" placeholder="Intitulé (ex. N° TVA)"><input class="tagin" id="stFcv'+i+'" value="'+esc(c.v)+'" placeholder="Valeur"></div>').join("")+
+    '<div class="sub">Mise à disposition</div>'+fi("stFMad","Mon tarif horaire (€/h, facultatif)",F.madRate!=null?String(F.madRate).replace(".",","):"","Ex. 90",' inputmode="decimal"')+
+    '<div class="note">Sert à calculer le montant d’une mise à disposition sur les factures selon sa durée. Tu peux toujours le modifier.</div>'+
     '<div class="note">Enregistré automatiquement. Tout reste sur ce téléphone.</div>'+
     '<div class="sub">Facture d’une course (dans le taxi)</div>'+
     '<div class="note">Le n° de taxi figure toujours sur la facture. Le reste est à ton choix.</div>'+
@@ -3052,6 +3081,7 @@ function renderSet(){
 function wireSet(){
   {const V=$("viewSet");const map={stFPrenom:"prenom",stFTel:"tel",stFEmail:"email",stFAdr:"adr",stFIban:"iban",stFCtr:"centrale"};
     Object.keys(map).forEach(id=>{const el=$(id);if(el)el.onchange=()=>{let v=el.value.trim();if(id==="stFIban")v=v.toUpperCase().replace(/\s+/g," ");if(id==="stFEmail"&&v&&!validEmail(v)){toast("Adresse email invalide");return;}setFac({[map[id]]:v});toast("Enregistré");};});
+    if($("stFMad"))$("stFMad").onchange=()=>{const v=num($("stFMad").value);setFac({madRate:v>0?v:null});toast("Enregistré");};
     [0,1,2].forEach(i=>["l","v"].forEach(k=>{const el=$("stFc"+k+i);if(el)el.onchange=()=>{const c=fac().cust;c[i][k]=el.value.trim();setFac({cust:c});toast("Enregistré");};}));
     const tg=(id,key)=>{if($(id))$(id).onclick=()=>{setFac({[key]:!fac()[key]});renderSet();};};tg("stFShowP","showPrenom");tg("stFShowT","showTel");tg("stFShowC","showCentrale");tg("stFUseL","useLogo");
     if($("stFLogo"))$("stFLogo").onclick=pickLogo;

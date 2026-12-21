@@ -61,8 +61,8 @@ const F=dec(location.hash.slice(1));const R=document.getElementById("root");
 if(!F){R.innerHTML='<div class="err">Facture introuvable. Scanne à nouveau le QR code du taxi.</div>';}
 else{
   const d=new Date(F.d);const tva=F.tot-F.tot/1.1;
-  const EN=t=>/^d[ée]pose/i.test(t)?"Intermediate stop"+(t.match(/\(.*\)/)?" "+t.match(/\(.*\)/)[0]:""):/^aller/i.test(t)?"Return trip":/^attente/i.test(t)?"Waiting / traffic":/^prix de base/i.test(t)?"Base fare":"";
-  const lines=[["Prix de base",F.b]];if(F.w)lines.push(["Attente / trafic",F.w]);(F.i||[]).forEach(x=>lines.push([x[0]||"Dépose intermédiaire",x[1]]));
+  const EN=t=>/^d[ée]pose/i.test(t)?"Intermediate stop"+(t.match(/\(.*\)/)?" "+t.match(/\(.*\)/)[0]:""):/^aller/i.test(t)?"Return trip":/^attente/i.test(t)?"Waiting / traffic":/^prix de base/i.test(t)?"Base fare":/^mise à disposition/i.test(t)?"Driver at disposal"+(t.match(/–\s*(.*)$/)?" – "+t.match(/–\s*(.*)$/)[1]:""):"";
+  const lines=(F.b>0||!(F.i&&F.i.length))?[["Prix de base",F.b]]:[];if(F.w)lines.push(["Attente / trafic",F.w]);(F.i||[]).forEach(x=>lines.push([x[0]||"Dépose intermédiaire",x[1]]));
   const extra=(F.tl?1:0)+(F.ct?1:0);
   R.innerHTML='<div class="inv'+(lines.length+extra>4?' dense':'')+'"><img class="bg" src="img/facture-fond.jpg" alt=""><div class="panel">'+
     '<div class="top"><div><div class="k">Facture · Invoice</div><div class="taxi">Taxi N°'+esc(F.n)+'</div>'+(F.pn?'<div class="pn">'+esc(F.pn)+'</div>':'')+'</div><div class="meta">N° / No. <b>'+esc(F.no)+'</b>'+d.toLocaleDateString("fr-FR")+' · '+String(d.getHours()).padStart(2,"0")+'h'+String(d.getMinutes()).padStart(2,"0")+'</div></div>'+
