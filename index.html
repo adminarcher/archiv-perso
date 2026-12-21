@@ -453,6 +453,12 @@ a.btn{text-decoration:none;text-align:center;display:inline-flex;align-items:cen
 .kpis2{display:grid;gap:8px}
 .madbox{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--violet-line);border-radius:12px}.madbox .madl{align-self:center;font-weight:600}.madd{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}.madd input{width:70px;text-align:center}
 .dsmad{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.cmppick{display:grid;gap:8px}.cmpa{color:var(--gold)}.cmpb{color:var(--violet)}
+.tblwrap{overflow-x:auto;margin:0 -4px}.cmpt{width:100%;border-collapse:collapse;font-size:.86rem}.cmpt th,.cmpt td{padding:7px 4px;border-bottom:1px solid var(--line-soft);text-align:right;vertical-align:top}
+.cmpt thead th{font-family:var(--f-num);font-size:.95rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em}.cmpt tbody th{text-align:left;font-weight:500;color:var(--muted)}.cmpt td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmpt{table-layout:fixed}.cmpt thead th{text-align:right;font-size:.85rem}.cmpt tr.lb th{text-align:left;padding:8px 4px 0;border-bottom:0;color:var(--muted);font-weight:600}.cmpt td{white-space:normal}.cmpt td:last-child{font-weight:600}
+.cmpt small.pc{display:block;font-size:.8em;font-weight:500;opacity:.85}
+.cmpt td.up{color:var(--ok)}.cmpt td.down{color:var(--red-fg)}
 .orow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
 .gvit{border:1px solid var(--line-soft);border-radius:12px;background:var(--deep);overflow:hidden}
 .gvit.on{border-color:var(--gold-line)}
@@ -983,7 +989,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
 "use strict";
 /* ================= ARCHIV · noyau ================= */
 const PERSO=true; // remplacé par true pour la version perso
-const APPV="1.6.0";
+const APPV="1.7.0";
 const CONTACT="Noaro.taxi@gmail.com";
 const APP_URL_DEFAULT=PERSO?"https://adminarcher.github.io/archiv-perso/":"https://adminarcher.github.io/archiv/";
 const APP_NAME=PERSO?"Archiv Perso":"Archiv";
@@ -1294,7 +1300,7 @@ $("incBtn").onclick=()=>{$("tagDate").value=curDayKey();renderTags();$("incSheet
 
 /* ================= périodes ================= */
 let period="today",tab="in";
-const PERIODS=[["today","Aujourd'hui"],["yesterday","Hier"],["week","Semaine"],["month","Mois"],["lastmonth","Mois dernier"],["quarter","Trimestre"],["lastquarter","Trim. dernier"],["year","Année"],["years","Années ▸"],["custom","Dates…"]];
+const PERIODS=[["today","Aujourd'hui"],["yesterday","Hier"],["week","Semaine"],["month","Mois"],["lastmonth","Mois dernier"],["quarter","Trimestre"],["lastquarter","Trim. dernier"],["year","Année"],["years","Années ▸"],["cmp","Comparer ⇄"],["custom","Dates…"]];
 PERIODS.forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.dataset.v=v;b.onclick=()=>{period=v;renderCurrent();};$("periods").appendChild(b);});
 (function(){const t=dayKey(new Date());$("dFrom").value=t.slice(0,8)+"01";$("dTo").value=t;})();
 $("dFrom").onchange=$("dTo").onchange=()=>renderCurrent();
@@ -1310,6 +1316,7 @@ function range(){
     case "lastquarter":{let q=Math.floor(d0.getMonth()/3)-1,y=d0.getFullYear();if(q<0){q=3;y--;}a=new Date(y,q*3,1);b=new Date(y,q*3+3,0);name="T"+(q+1)+" "+y;break;}
     case "year":a=new Date(d0.getFullYear(),0,1);b=d0;name="Année "+d0.getFullYear();break;
     case "years":return yearR(selYear());
+    case "cmp":return {from:dayKey(d0),to:dayKey(d0),name:"Choisis deux périodes à mettre côte à côte."};
     default:{const f=$("dFrom").value,t=$("dTo").value;a=f?new Date(f+"T00:00"):d0;b=t?new Date(t+"T00:00"):d0;if(a>b)[a,b]=[b,a];name="Du "+fmtD(a)+" au "+fmtD(b);}
   }
   return {from:dayKey(a),to:dayKey(b),name};}
@@ -1382,6 +1389,8 @@ function vanCard(R,s){if(!hasVan()&&!s.van)return "";const vc=vanCounts();
 
 /* ================= onglet Résultats ================= */
 function renderRes(){
+  const shareCard=$("resShare").closest("section");shareCard.hidden=period==="cmp";
+  if(period==="cmp"){renderPeriod();$("resBody").innerHTML=cmpHtml();wireCmp();return;}
   const R=renderPeriod();const rides=ridesIn(R);const s=stats(rides);const B=$("resBody");const EX=expIn(R);
   $("pdfBtn").disabled=$("xlsBtn").disabled=$("resShare").disabled=!rides.length&&!EX.length;
   resetSharer("res");$("resShareLbl").textContent=R.y?"Récapitulatif annuel "+R.y:"Envoyer la période";$("resShareNote").textContent=R.y?"PDF + Excel de toute l’année, avec la comparaison année par année et le détail mois par mois.":"PDF + Excel de la période, avec les factures. Choisis « Mail » dans le menu Partager.";
@@ -2702,6 +2711,122 @@ $("logoFile").addEventListener("change",async e=>{const f=e.target.files&&e.targ
     const url=c.toDataURL(png?"image/png":"image/jpeg",.9);if(!LS.set("logo",url))return;logo=url;setFac({useLogo:true});renderSet();toast("Logo enregistré");}
   catch(x){toast("Image illisible : choisis un PNG ou un JPG");}finally{URL.revokeObjectURL(L.u);}});
 
+/* ================= COMPARER DEUX PÉRIODES ================= */
+let cmpS=null;
+function cmpInit(){const t=new Date();const y=t.getFullYear(),m=t.getMonth(),q=Math.floor(m/3);const td=dayKey(t);const w=new Date(t);w.setDate(w.getDate()-7);
+  cmpS={k:"y",same:true,y:[y,y-1],q:[y+"-"+(q+1),(y-1)+"-"+(q+1)],m:[td.slice(0,7),(y-1)+"-"+pad(m+1)],d:[td,dayKey(w)],r:[{from:td.slice(0,8)+"01",to:td},{from:(y-1)+td.slice(4,8)+"01",to:(y-1)+td.slice(4)}]};}
+function addDaysKey(k,n){const d=new Date(k+"T12:00");d.setDate(d.getDate()+n);return dayKey(d);}
+function daysBetween(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);}
+function cmpRange(i){const S=cmpS;const td=dayKey(new Date());let R;
+  if(S.k==="y"){const y=+S.y[i];R={from:y+"-01-01",to:y+"-12-31",name:String(y)};}
+  else if(S.k==="q"){const [y,q]=String(S.q[i]).split("-").map(Number);const [a,b]=quarterRange(y,q-1);R={from:a,to:b,name:"T"+q+" "+y};}
+  else if(S.k==="m"){const v=S.m[i]||td.slice(0,7);const [y,m]=v.split("-").map(Number);R={from:v+"-01",to:dayKey(new Date(y,m,0)),name:monthName(new Date(y,m-1,1))};}
+  else if(S.k==="d"){const v=S.d[i]||td;const d=new Date(v+"T12:00");R={from:v,to:v,name:d.toLocaleDateString("fr-FR",{weekday:"long"})+" "+fmtD(d)};}
+  else{let {from,to}=S.r[i];if(!from)from=td;if(!to)to=from;if(from>to)[from,to]=[to,from];R={from,to,name:"Du "+fmtK(from)+" au "+fmtK(to)};}
+  return R;}
+function cmpRanges(){const A=cmpRange(0),B=cmpRange(1);const td=dayKey(new Date());let note="";
+  if(cmpS.k!=="d"&&cmpS.k!=="r"&&A.to>td&&A.from<=td){A.to=td;A.name+=" (au "+fmtK(td)+")";
+    if(cmpS.same){const n=daysBetween(A.from,A.to);const bt=addDaysKey(B.from,n);if(bt<B.to){B.to=bt;B.name+=" (au "+fmtK(bt)+")";}note="Période en cours : la deuxième période s’arrête au même nombre de jours, pour comparer ce qui est comparable.";}
+    else note="Période en cours comparée à une période complète.";}
+  return {A,B,note};}
+function cmpData(R){const rides=ridesIn(R);const s=stats(rides);const WS=workSum(workIn(R));const P=profitOf(R);
+  const nDays=new Set(rides.filter(r=>!r.x).map(r=>r.d)).size;const M=rides.filter(r=>r.mad&&!r.x);const h=WS.eff/36e5;
+  return {ttc:r2(s.total),ht:P.CA.ht,n:s.n,avg:s.n?r2(s.avg):null,days:nDays,perDay:nDays?r2(s.total/nDays):null,eff:WS.eff,perH:h>0.05?r2(s.total/h):null,
+    ann:s.ann,van:s.van,mad:M.length,madCa:r2(M.reduce((t,r)=>t+(+r.a||0),0)),exp:r2(P.ES.ht),fix:r2(P.fxH+P.so),profit:P.profit,zone:s.zone};}
+const CMP_ROWS=[["Chiffre d’affaires TTC","ttc","eur"],["Chiffre d’affaires HT","ht","eur"],["Courses","n","n"],["Panier moyen","avg","eur"],["Jours travaillés","days","n"],["CA moyen par jour","perDay","eur"],
+  ["Temps de service effectif","eff","dur"],["CA par heure effective","perH","eur"],["Annulées","ann","n",1],["Courses van","van","n"],["Mises à disposition","mad","n"],["CA des mises à disposition","madCa","eur"],
+  ["Dépenses HT","exp","eur",1],["Charges fixes et sociales HT","fix","eur",1],["Bénéfice HT","profit","eur"]];
+function cmpFmt(v,t){if(v==null)return "—";if(t==="eur")return eur(v,true);if(t==="dur")return dur(v);return String(v);}
+function cmpDelta(a,b,t,inv){if(a==null||b==null)return {txt:"—",cls:""};const d=a-b;if(Math.abs(d)<(t==="dur"?60000:0.005))return {txt:"=",cls:""};
+  const pct=b?Math.round(d/Math.abs(b)*100):null;const sign=d>0?"+":"−";const v=t==="eur"?eur(Math.abs(d),true):t==="dur"?dur(Math.abs(d)):String(Math.abs(d));
+  const good=inv?d<0:d>0;const p=pct!=null&&isFinite(pct)?(pct>0?"+":pct<0?"−":"")+Math.abs(pct)+"\u00a0%":"";return {txt:sign+v+(p?" ("+p+")":""),v:sign+v,p,cls:good?"up":"down"};}
+function cmpCell(D){return '<td class="'+D.cls+'">'+esc(D.v||D.txt)+(D.p?'<small class="pc">'+esc(D.p)+'</small>':'')+'</td>';}
+function cmpHtml(){if(!cmpS)cmpInit();const S=cmpS;const ys=yearsWithData().slice().sort((a,b)=>b-a);const {A,B,note}=cmpRanges();const a=cmpData(A),b=cmpData(B);
+  const qs=[];ys.forEach(y=>{for(let q=4;q>=1;q--){if(y===curY()&&q>Math.floor(new Date().getMonth()/3)+1)continue;qs.push(y+"-"+q);}});
+  const pick=i=>{if(S.k==="y")return '<select class="tagin" data-cy="'+i+'">'+ys.map(y=>'<option value="'+y+'"'+(+S.y[i]===+y?' selected':'')+'>'+y+'</option>').join("")+'</select>';
+    if(S.k==="q")return '<select class="tagin" data-cq="'+i+'">'+qs.map(v=>'<option value="'+v+'"'+(S.q[i]===v?' selected':'')+'>T'+v.split("-")[1]+' '+v.split("-")[0]+'</option>').join("")+'</select>';
+    if(S.k==="m")return '<input class="tagin" type="month" data-cm="'+i+'" value="'+esc(S.m[i])+'">';
+    if(S.k==="d")return '<input class="tagin" type="date" data-cd="'+i+'" value="'+esc(S.d[i])+'">';
+    return '<div class="two"><input class="tagin" type="date" data-crf="'+i+'" value="'+esc(S.r[i].from)+'"><input class="tagin" type="date" data-crt="'+i+'" value="'+esc(S.r[i].to)+'"></div>';};
+  let h='<section class="card" id="cmpCard"><div class="label">Comparer deux périodes</div>'+
+    '<div class="chipsel" id="cmpK">'+[["y","Années"],["q","Trimestres"],["m","Mois"],["d","Jours"],["r","Dates"]].map(([k,l])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(S.k===k)+'">'+l+'</button>').join("")+'</div>'+
+    '<div class="cmppick"><label class="field"><span class="cmpa">Période 1</span>'+pick(0)+'</label><label class="field"><span class="cmpb">Période 2</span>'+pick(1)+'</label></div>'+
+    ((S.k==="y"||S.k==="q"||S.k==="m")?sw("cmpSame",S.same,"À la même date","Si la période 1 est en cours, la période 2 s’arrête au même nombre de jours."):'')+
+    (note?'<div class="note">'+esc(note)+'</div>':'')+'</section>';
+  if(!a.n&&!b.n&&!a.exp&&!b.exp)return h+'<div class="card"><div class="empty">Aucune donnée sur ces deux périodes.</div></div>';
+  h+='<section class="card"><div class="tblwrap"><table class="cmpt"><thead><tr><th class="cmpa">'+esc(A.name)+'</th><th class="cmpb">'+esc(B.name)+'</th><th>Écart</th></tr></thead><tbody>'+
+    CMP_ROWS.filter(([l,k])=>!((k==="van")&&!profile.van)&&!((k==="mad"||k==="madCa")&&!a.mad&&!b.mad)).map(([l,k,t,inv])=>{const D=cmpDelta(a[k],b[k],t,inv);
+      return '<tr class="lb"><th colspan="3">'+esc(l)+'</th></tr><tr><td>'+esc(cmpFmt(a[k],t))+'</td><td>'+esc(cmpFmt(b[k],t))+'</td>'+cmpCell(D)+'</tr>';}).join("")+'</tbody></table></div>'+
+    '<div class="note">Écart = période 1 − période 2. En vert : mieux ; en rouge : moins bien (pour les dépenses, une baisse est en vert).</div></section>';
+  const keys=[...new Set(Object.keys(a.zone).concat(Object.keys(b.zone)))].sort((x,y)=>((b.zone[y]||{n:0}).n+(a.zone[y]||{n:0}).n)-((b.zone[x]||{n:0}).n+(a.zone[x]||{n:0}).n)).slice(0,10);
+  if(keys.length)h+='<section class="card"><div class="label">Destinations</div><div class="tblwrap"><table class="cmpt"><thead><tr><th class="cmpa">Période 1</th><th class="cmpb">Période 2</th><th>Écart</th></tr></thead><tbody>'+
+    keys.map(z=>{const x=(a.zone[z]||{n:0}).n,y=(b.zone[z]||{n:0}).n;const D=cmpDelta(x,y,"n");return '<tr class="lb"><th colspan="3">'+esc(z)+'</th></tr><tr><td>'+x+'</td><td>'+y+'</td>'+cmpCell(D)+'</tr>';}).join("")+'</tbody></table></div><div class="note">Nombre de courses par destination.</div></section>';
+  h+='<section class="card"><div class="label">Aller plus loin avec une IA</div><div class="note">Copie cette comparaison pour la coller dans ton IA, ou exporte toutes tes données dans un fichier Excel pensé pour une IA (Claude, ChatGPT…), pour lui poser n’importe quelle question sur ton activité.</div>'+
+    '<div class="row3"><button class="btn sec" type="button" id="cmpCopy">Copier la comparaison</button><button class="btn vio" type="button" id="cmpAi">Export pour une IA</button></div><div class="mailst" id="cmpAiSt" hidden></div></section>';
+  return h;}
+function cmpText(){const {A,B,note}=cmpRanges();const a=cmpData(A),b=cmpData(B);const L=["Comparaison Archiv · Taxi N°"+(profile.lic||"")+" · "+fmtD(new Date()),"Période 1 : "+A.name+" ("+fmtK(A.from)+" – "+fmtK(A.to)+")","Période 2 : "+B.name+" ("+fmtK(B.from)+" – "+fmtK(B.to)+")"];if(note)L.push(note);L.push("");
+  CMP_ROWS.forEach(([l,k,t,inv])=>{if(k==="van"&&!profile.van)return;L.push(l+" : "+cmpFmt(a[k],t)+" | "+cmpFmt(b[k],t)+" | écart "+cmpDelta(a[k],b[k],t,inv).txt);});return L.join("\n");}
+function wireCmp(){const C=$("resBody");
+  C.querySelectorAll("#cmpK [data-k]").forEach(b=>b.onclick=()=>{cmpS.k=b.dataset.k;renderRes();});
+  C.querySelectorAll("[data-cy],[data-cq],[data-cm],[data-cd],[data-crf],[data-crt]").forEach(el=>el.onchange=()=>{const d=el.dataset;
+    if(d.cy!=null)cmpS.y[+d.cy]=+el.value;if(d.cq!=null)cmpS.q[+d.cq]=el.value;if(d.cm!=null&&el.value)cmpS.m[+d.cm]=el.value;if(d.cd!=null&&el.value)cmpS.d[+d.cd]=el.value;
+    if(d.crf!=null)cmpS.r[+d.crf].from=el.value;if(d.crt!=null)cmpS.r[+d.crt].to=el.value;renderRes();});
+  if($("cmpSame"))$("cmpSame").onclick=()=>{cmpS.same=!cmpS.same;renderRes();};
+  if($("cmpCopy"))$("cmpCopy").onclick=()=>copyText(cmpText(),"Comparaison copiée");
+  if($("cmpAi"))$("cmpAi").onclick=()=>shareAiExport("cmpAiSt");}
+
+/* ================= EXPORT POUR UNE IA ================= */
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+function hDec(ms){return Math.round(ms/36e5*100)/100;}
+function aiRides(){const isP=typeof PERSO!=="undefined"&&PERSO;
+  const head=["Date","Année","Mois","Trimestre","Jour de la semaine","Heure de départ","Heure de fin","Tranche horaire","Montant TTC (€)","Montant HT (€)","Destination","Durée (min)","Van","Annulée","Annulation via","Mise à disposition (min)","Client perso","Client en compte","Course d’un collègue","Incident ce jour-là"];
+  if(isP)head.push("Passagers (h = homme, f = femme)","Nombre de passagers","Tranche d’âge","Type de client");
+  const rows=allRides().map(r=>{const d=new Date(r.d+"T12:00");const tg=tags[r.d];const hr=(r.t||"").slice(0,2);
+    const row=[r.d,+r.d.slice(0,4),r.d.slice(0,7),r.d.slice(0,4)+"-T"+(Math.floor((+r.d.slice(5,7)-1)/3)+1),JOURS[d.getDay()],r.t||"",r.f||"",hr?hr+"h–"+pad((+hr+1)%24)+"h":"",
+      r2(+r.a||0),r2((+r.a||0)/(1+CA_TVA/100)),r.x?"":destOf(r),r.dur||"",r.v?"oui":"non",r.x?"oui":"non",r.x?annSrc(r):"",r.mad||"",r.cl?"oui":"non",(r.np||r.pp)?"oui":"non",r.ptk?"oui":"non",
+      tg&&tg.k&&tg.k.length?tg.k.map(k=>TAGS[k]||k).join(", ")+(tg.note?" ("+tg.note+")":""):""];
+    if(isP){const c=r.c||"";row.push(c,c.length||"",r.g?(AGES[r.g]||r.g):"",r.y?(TYPES[r.y]||r.y):"");}
+    return row;});
+  return [head].concat(rows);}
+function aiDays(){const head=["Date","Année","Mois","Jour de la semaine","Début","Fin","Service (h)","Pauses (h)","Service effectif (h)","Courses","Annulées","CA TTC (€)","Panier moyen (€)","CA par heure effective (€)","Incidents"];
+  const D={};allRides().forEach(r=>{const o=D[r.d]=D[r.d]||{n:0,ann:0,ca:0};if(r.x){o.ann++;o.ca+=+r.a||0;}else{o.n++;o.ca+=+r.a||0;}});
+  const now=Date.now();const W={};Object.values(shifts).forEach(x=>{if(!x)return;const d=dayKey(new Date(x.s));const T=shiftTimes(x,now);const o=W[d]=W[d]||{s:x.s,e:x.e||now,tot:0,pz:0,eff:0};o.s=Math.min(o.s,x.s);o.e=Math.max(o.e,x.e||now);o.tot+=T.tot;o.pz+=T.pz;o.eff+=T.eff;});
+  const keys=[...new Set(Object.keys(D).concat(Object.keys(W)))].sort();
+  return [head].concat(keys.map(k=>{const o=D[k]||{n:0,ann:0,ca:0},w=W[k];const tg=tags[k];const h=w?w.eff/36e5:0;
+    return [k,+k.slice(0,4),k.slice(0,7),JOURS[new Date(k+"T12:00").getDay()],w?hm(new Date(w.s)):"",w?hm(new Date(w.e)):"",w?hDec(w.tot):"",w?hDec(w.pz):"",w?hDec(w.eff):"",o.n,o.ann,r2(o.ca),o.n?r2(o.ca/o.n):"",h>0.05?r2(o.ca/h):"",
+      tg&&tg.k&&tg.k.length?tg.k.map(x=>TAGS[x]||x).join(", ")+(tg.note?" ("+tg.note+")":""):""];}));}
+function aiMonths(){const head=["Mois","Jours travaillés","Courses","CA TTC (€)","CA HT (€)","Panier moyen (€)","Service effectif (h)","CA par heure effective (€)","Dépenses HT (€)","Charges fixes et sociales HT (€)","Bénéfice HT (€)"];
+  const ms=[...new Set(allRides().map(r=>r.d.slice(0,7)).concat(Object.keys(exps)))].sort();const td=dayKey(new Date());
+  return [head].concat(ms.map(m=>{const [y,mo]=m.split("-").map(Number);let to=dayKey(new Date(y,mo,0));if(to>td)to=td;const R={from:m+"-01",to};const d=cmpData(R);
+    return [m,d.days,d.n,d.ttc,d.ht,d.avg==null?"":d.avg,hDec(d.eff),d.perH==null?"":d.perH,d.exp,d.fix,d.profit];}));}
+function aiExps(){const head=["Date","Mois","Catégorie","Montant TTC (€)","Montant HT (€)","TVA (€)","Taux de TVA (%)","Pays de la facture","Litres (carburant)","Note"];const L=[];
+  Object.keys(exps).sort().forEach(m=>(exps[m]||[]).forEach(e=>L.push([e.d,(e.d||"").slice(0,7),expName(e),r2(+e.ttc||0),expHT(e),expTVA(e),isFuel(e)?"":(+e.rate||0),e.pays==="FR"?"France":"Monaco",e.lit||"",e.note||""])));
+  return [head].concat(L.sort((a,b)=>a[0]<b[0]?-1:1));}
+function aiFixed(){const F={m:"mensuelle",q:"trimestrielle",y:"annuelle"};const L=[["Charge","Montant (€)","Fréquence","Taux de TVA (%)","Début","Fin"]];
+  ((fixed&&fixed.items)||[]).forEach(x=>L.push([x.label||x.kind||"Charge",+x.amount||0,F[x.freq]||x.freq||"",+x.rate||0,x.start||"",x.end||""]));
+  L.push([],["Charges sociales (montant de chaque trimestre)","CAMTI (€)","CARTI (€)"]);Object.keys(social||{}).sort().forEach(y=>{const S=social[y]||{};L.push(["Année "+y,+S.camti||0,+S.carti||0]);});return L;}
+function aiGuide(){const isP=typeof PERSO!=="undefined"&&PERSO;const ys=[...new Set(allRides().map(r=>r.d.slice(0,4)))].sort();
+  return [["Archiv · données d’activité pour une IA",""],["Taxi","N°"+(profile.lic||"")+(profile.van?" · van":"")+" · Monaco"],["Créé le",fmtD(new Date())],["Années couvertes",ys.join(", ")||"—"],[],
+    ["Comment s’en servir","Donne ce fichier à ton IA (Claude, ChatGPT…) et pose ta question en français. Exemples :"],
+    ["","« Compare mes mois de juillet 2025 et 2026 : CA, courses, panier, heures. »"],["","« Quel jour de la semaine me rapporte le plus par heure travaillée ? »"],["","« À quelles heures je fais le plus de chiffre d’affaires l’hiver et l’été ? »"],
+    ["","« Compare le premier trimestre de chaque année. »"],["","« Quelles destinations ont le plus progressé cette année ? »"],["","« Mes dépenses de carburant augmentent-elles plus vite que mon chiffre d’affaires ? »"],[],
+    ["Feuilles",""],["Courses","Une ligne par course enregistrée, annulations comprises."],["Jours","Une ligne par jour : temps de service, courses, CA, incidents."],["Mois","Une ligne par mois : CA, temps, dépenses, charges et bénéfice."],["Dépenses","Une ligne par dépense."],["Charges","Charges fixes et charges sociales (CAMTI, CARTI) déclarées."],[],
+    ["À savoir",""],["Montants","En euros. Les montants des courses sont TTC, comme au compteur. HT = TTC ÷ 1,10 (TVA de 10 % sur le transport de personnes)."],
+    ["Annulées","Une course annulée commandée par l’application rapporte le montant d’annulation ; par téléphone, 0 €. Le CA TTC des jours et des mois inclut les annulations ; le panier moyen ne compte que les courses non annulées."],
+    ["Mise à disposition","Le taxi reste à la disposition du client ; la durée est en minutes. Départ toujours de Monaco."],
+    ["Service effectif","Temps de service moins les pauses, en heures décimales (1,5 = 1 h 30)."],
+    ["Bénéfice HT","CA HT − dépenses HT − charges fixes HT − charges sociales, réparties au prorata des jours."],
+    ["Clients","Aucun nom de client n’est exporté : seulement « client perso » et « en compte » (oui/non)."]].concat(isP?[["Passagers","h = homme, f = femme, une lettre par passager. Tranches d’âge : 18–29, 30–39, 40–49, 50–59, 60 et +. Type : résident, touriste loisir, touriste business."]]:[]);}
+function buildAiXlsx(){if(!libsReady("xlsx"))throw new Error("xlsx");const wb=XLSX.utils.book_new();
+  const add=(name,aoa,w)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);if(w)ws["!cols"]=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name);};
+  add("Mode d’emploi",aiGuide(),[22,110]);add("Courses",aiRides(),[11,6,8,9,10,8,8,10,10,10,22,8,5,7,10,10,8,8,10,26,14,8,10,16]);add("Jours",aiDays(),[11,6,8,10,6,6,9,8,10,7,7,9,10,11,26]);
+  add("Mois",aiMonths(),[8,9,8,10,10,10,10,11,10,12,10]);add("Dépenses",aiExps(),[11,8,20,10,10,8,8,10,10,30]);add("Charges",aiFixed(),[28,10,13,10,9,9]);
+  return new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});}
+async function shareAiExport(stId){let blob;try{blob=buildAiXlsx();}catch(e){setMail(stId,"err",e&&e.message==="xlsx"?"Le module Excel n’a pas chargé. Ouvre Archiv une fois avec du réseau, puis réessaie.":"Export impossible : "+(e&&e.message||"erreur"));return;}
+  const name="Archiv_IA_"+(profile.lic||"taxi")+"_"+dayKey(new Date())+".xlsx";
+  const r=await shareFiles([{name,blob,type:blob.type}],{title:"Mes données Archiv",text:"Données d’activité Archiv · Taxi N°"+(profile.lic||"")});
+  if(r.aborted)return;setMail(stId,r.ok?"ok":"err",r.ok?(r.shared?"Fichier transmis. Donne-le à ton IA et pose ta question.":"Fichier enregistré dans Téléchargements."):"Le partage n’a pas fonctionné sur cet appareil.");}
+
 /* ================= ANNÉES : comparaison d'une année sur l'autre, récapitulatif annuel ================= */
 let yrSel=null,clYear=null;
 const curY=()=>String(new Date().getFullYear());
@@ -3060,6 +3185,7 @@ function renderSet(){
     '<button class="btn dng sm" id="stGridReset" type="button">Revenir à la grille officielle</button>'+
     (Object.keys(settings.learned||{}).length?'<div class="sub">Villes apprises</div><div class="chipsel sm" id="stLearned">'+Object.keys(settings.learned).map(n=>'<button type="button" data-ln="'+esc(n)+'">'+esc(n)+' ✕</button>').join("")+'</div><div class="note">Touche une ville pour l’oublier.</div>':'')+'</section>';
   h+='<section class="card"><div class="label">Objectif de chiffre d’affaires</div><label class="field"><span>Objectif journalier (€) · jauge sur la page Course</span><div class="emrow"><input class="tagin" id="stGoal" inputmode="decimal" placeholder="Ex. 400" value="'+esc(settings.goal||"")+'"><button class="btn sec sm" id="stGoalOk" type="button">OK</button></div></label></section>';
+  h+='<section class="card"><div class="label">Mes données pour une IA</div><div class="note">Un fichier Excel avec toute ton activité (courses, jours, mois, dépenses, charges) et un mode d’emploi, pensé pour être lu par une IA (Claude, ChatGPT…). Tu lui poses ensuite tes questions : comparer deux années, deux mois, trouver tes meilleures heures… Aucun nom de client n’y figure.</div><button class="btn vio" type="button" id="stAi">Exporter pour une IA</button><div class="mailst" id="stAiSt" hidden></div></section>';
   h+='<section class="card vi"><div class="label">Sauvegarde</div>'+
     '<div class="mailst'+(needBackup()?" err":lb?" ok":"")+'"><span class="ic">'+(needBackup()?"!":lb?"✓":"")+'</span><span>'+(lb?"Dernière sauvegarde : "+esc(fmtD(new Date(lb)))+" à "+hh(hm(new Date(lb))):"Aucune sauvegarde pour l’instant")+'</span></div>'+
     '<button class="btn vio" id="stBackup" type="button">Sauvegarder maintenant</button>'+
@@ -3079,6 +3205,7 @@ function renderSet(){
   if(PERSO)h=h.replace('<section class="card vi"><div class="label">Van',amSection()+'<section class="card vi"><div class="label">Van');
   V.innerHTML=h;wireSet();if(PERSO)amWire();}
 function wireSet(){
+  if($("stAi"))$("stAi").onclick=()=>shareAiExport("stAiSt");
   {const V=$("viewSet");const map={stFPrenom:"prenom",stFTel:"tel",stFEmail:"email",stFAdr:"adr",stFIban:"iban",stFCtr:"centrale"};
     Object.keys(map).forEach(id=>{const el=$(id);if(el)el.onchange=()=>{let v=el.value.trim();if(id==="stFIban")v=v.toUpperCase().replace(/\s+/g," ");if(id==="stFEmail"&&v&&!validEmail(v)){toast("Adresse email invalide");return;}setFac({[map[id]]:v});toast("Enregistré");};});
     if($("stFMad"))$("stFMad").onchange=()=>{const v=num($("stFMad").value);setFac({madRate:v>0?v:null});toast("Enregistré");};
