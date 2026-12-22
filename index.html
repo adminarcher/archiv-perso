@@ -1011,7 +1011,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
 "use strict";
 /* ================= ARCHIV · noyau ================= */
 const PERSO=true; // remplacé par true pour la version perso
-const APPV="1.9.2";
+const APPV="1.9.3";
 const CONTACT="Noaro.taxi@gmail.com";
 const APP_URL_DEFAULT=PERSO?"https://adminarcher.github.io/archiv-perso/":"https://adminarcher.github.io/archiv/";
 const APP_NAME=PERSO?"Archiv Perso":"Archiv";
@@ -2501,17 +2501,18 @@ function saveLink(){const r=rideOf(lk.d,lk.id);if(!r)return;const zero=r.x&&!(r.
 let owE=null;
 function openOwe(o){owE=Object.assign({id:null,pk:"",free:"",d:dayKey(new Date()),t:hm(new Date()),cl:"",cname:"",dest:"",a:null,rs:null,cpay:"np"},own(o)||{});
   if(owE.pk&&owE.pk.startsWith("f:")){owE.free=owE.pk.slice(2);owE.pk="free";}
-  if(o&&o.id)owE.cpay=o.pp&&!o.np?"pp":"np";
+  if(o&&o.id)owE.cpay=o.dir?"dir":o.pp&&!o.np?"pp":"np";
   renderOwe();$("owSheet").hidden=false;}
 function renderOwe(){const o=owE;
   let h='<div class="row2"><h2>'+(o.id?"Modifier":"Course confiée à un collègue")+'</h2><button class="btn sec sm" data-close>Fermer</button></div>'+
-    '<div class="note">Un collègue a fait la course d’un de tes clients en compte : ton client te règle, et tu reverses la course au collègue.</div>'+
+    '<div class="note">Un collègue a fait la course d’un de tes clients. Indique ci-dessous qui le client paie : toi (et tu reverses au collègue) ou le collègue directement.</div>'+
     '<label class="field"><span>Collègue qui a fait la course</span><select class="tagin" id="owPt">'+ptOptions(o.pk)+'</select></label>'+
     '<input class="tagin" id="owFree" placeholder="Nom ou n° du collègue" value="'+esc(o.free)+'"'+(o.pk==="free"?'':' hidden')+'>'+
     '<div class="two"><label class="field"><span>Date</span><input class="tagin" id="owD" type="date" value="'+esc(o.d)+'"></label><label class="field"><span>Heure</span><input class="tagin" id="owT" type="time" value="'+esc(o.t)+'"></label></div>'+
     '<label class="field"><span>Client</span><select class="tagin" id="owCl">'+cliOptions(o.cl,false)+'</select></label>'+
     '<input class="tagin" id="owCname" placeholder="Nom du client" value="'+esc(o.cname)+'"'+(o.cl?' hidden':'')+'>'+
-    (o.cl?'<div class="field"><span>Ton client</span><div class="seg2" id="owCpay"><button type="button" data-p="np" aria-pressed="'+(o.cpay==="np")+'">Te doit la course</button><button type="button" data-p="pp" aria-pressed="'+(o.cpay==="pp")+'">T’a déjà payé</button></div></div>':'')+
+    '<div class="field"><span>Le client…</span><div class="seg3" id="owCpay"><button type="button" data-p="np" aria-pressed="'+(o.cpay==="np")+'">Me paiera</button><button type="button" data-p="pp" aria-pressed="'+(o.cpay==="pp")+'">M’a déjà payé</button><button type="button" data-p="dir" aria-pressed="'+(o.cpay==="dir")+'">A payé le collègue</button></div>'+
+    '<div class="note">'+(o.cpay==="dir"?"Le client a réglé le collègue directement : personne ne doit rien. La course est seulement notée dans l’historique du collègue.":o.cpay==="pp"?"Le client t’a déjà réglé : rien à encaisser, mais tu dois la course au collègue.":"Le client te réglera"+(o.cl?" (la course s’ajoute à ce qu’il te doit, dans sa fiche)":"")+", et tu dois la course au collègue.")+'</div></div>'+
     '<input class="tagin" id="owDest" placeholder="Trajet (ex. Monaco → Aéroport de Nice)" value="'+esc(o.dest)+'">'+
     '<label class="field"><span>Montant de la course (€ TTC)</span><input class="tagin" id="owA" inputmode="decimal" value="'+(o.a!=null?esc(String(o.a).replace(".",",")):"")+'"></label>'+
     '<button class="savebtn" id="owSave" type="button"><span class="sl">Enregistrer</span><span class="sr"></span></button>'+
@@ -2526,14 +2527,17 @@ $("owPane").addEventListener("click",e=>{const b=e.target.closest("button");if(!
     const old=o.id?owes.find(x=>x.id===o.id):null;const c=o.cl?cliById(o.cl):null;
     const rec={id:o.id||uid("ow"),pk:key,d:o.d,t:o.t||"00:00",a:r2(o.a),dest:o.dest.trim(),cl:c?c.id:null,cln:c?cliName(c):(o.cname.trim()||"Client")};
     if(old){if(old.op)rec.op=old.op;if(old.gi)rec.gi=old.gi;if(old.rs)rec.rs=old.rs;}else if(o.rs)rec.rs=o.rs;
-    if(c){if(o.cpay==="pp")rec.pp=old&&old.pp||dayKey(new Date());else rec.np=1;}
+    if(o.cpay==="dir"){rec.dir=1;rec.op=old&&old.op||dayKey(new Date());}
+    else if(c){if(o.cpay==="pp")rec.pp=old&&old.pp||dayKey(new Date());else rec.np=1;}
+    if(o.cpay!=="dir"&&old&&old.dir)delete rec.op;
     Object.keys(rec).forEach(k=>{if(rec[k]==null)delete rec[k];});
-    owes=owes.filter(x=>x.id!==rec.id).concat([rec]);save("owes");$("owSheet").hidden=true;toast("Enregistré · tu dois "+eur(rec.a,true)+" à "+ptName(key));
+    owes=owes.filter(x=>x.id!==rec.id).concat([rec]);save("owes");$("owSheet").hidden=true;toast(rec.dir?"Enregistré · réglé en direct, rien à reverser":"Enregistré · tu dois "+eur(rec.a,true)+" à "+ptName(key));
     renderCli();if(!$("cfSheet").hidden&&$("cfPane").dataset.pk)openPartFiche($("cfPane").dataset.pk);return;}
   if(b.id==="owDel"){armBtn(b,"Confirmer la suppression",()=>{owes=owes.filter(x=>x.id!==owE.id);save("owes");$("owSheet").hidden=true;renderCli();if(!$("cfSheet").hidden&&$("cfPane").dataset.pk)openPartFiche($("cfPane").dataset.pk);toast("Supprimé");});}});
 
 /* ---------- fiche d'un partenaire : les deux sens et le solde ---------- */
 function payRowO(o){const paid=!!o.op;
+  if(o.dir)return '<div class="orow"><button class="payrow" type="button" data-nopay="1" aria-pressed="true"><span class="rsub"><b>'+esc(fmtK(o.d))+' · '+hh(o.t)+'</b> · '+esc(o.cln||"Client")+(o.dest?' · '+esc(o.dest):'')+'<br>payée en direct au collègue</span><span class="pa">'+esc(eur(o.a,true))+'</span></button><button class="btn sec sm" type="button" data-owe="'+esc(o.id)+'" aria-label="Modifier">✎</button></div>';
   return '<div class="orow"><button class="payrow" type="button" data-owt="'+esc(o.id)+'" aria-pressed="'+paid+'"><span class="rsub"><b>'+esc(fmtK(o.d))+' · '+hh(o.t)+'</b> · '+esc(o.cln||"Client")+(o.dest?' · '+esc(o.dest):'')+'<br>'+(paid?'reversée le '+esc(fmtK(o.op)):'à reverser')+'</span><span class="pa">'+esc(eur(o.a,true))+'</span></button><button class="btn sec sm" type="button" data-owe="'+esc(o.id)+'" aria-label="Modifier">✎</button></div>';}
 function openPartFiche(key){const p=key.startsWith("p:")?partById(key.slice(2)):null;const name=p?p.nom:ptName(key);
   const O=owedOf(key).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?-1:1);const tot=sumA(O);
@@ -2557,7 +2561,7 @@ function openPartFiche(key){const p=key.startsWith("p:")?partById(key.slice(2)):
   h+='<button class="btn vio sm" type="button" id="pfOwNew">＋ Course que je lui ai confiée</button></section>';
   const paid=given.filter(r=>!r.npt);const paidW=owesOf(key).filter(o=>o.op).slice().reverse().slice(0,15);
   if(paid.length)h+='<section class="card quiet"><div class="label">Courses données (historique)</div><div class="list">'+paid.map(r=>payRowT(r)).join("")+'</div></section>';
-  if(paidW.length)h+='<section class="card quiet"><div class="label">Courses reversées (historique)</div><div class="list">'+paidW.map(payRowO).join("")+'</div></section>';
+  if(paidW.length)h+='<section class="card quiet"><div class="label">Courses confiées réglées (historique)</div><div class="list">'+paidW.map(payRowO).join("")+'</div></section>';
   const P=$("cfPane");P.innerHTML=h;P.dataset.pk=key;$("cfSheet").hidden=false;P.scrollTop=0;
   if($("pfEdit"))$("pfEdit").onclick=()=>{$("cfSheet").hidden=true;openPart(p);};
   const td=dayKey(new Date());
@@ -2571,7 +2575,7 @@ function openPartFiche(key){const p=key.startsWith("p:")?partById(key.slice(2)):
   $("pfOwNew").onclick=()=>openOwe({pk:key});}
 $("cfPane").addEventListener("click",e=>{const b=e.target.closest("[data-owt],[data-owe]");if(!b)return;
   if(b.dataset.owe){openOwe(owes.find(o=>o.id===b.dataset.owe));return;}
-  const o=owes.find(x=>x.id===b.dataset.owt);if(!o)return;setOwe(o.id,{op:o.op?null:dayKey(new Date())});openPartFiche($("cfPane").dataset.pk);renderCli();});
+  const o=owes.find(x=>x.id===b.dataset.owt);if(!o||o.dir)return;setOwe(o.id,{op:o.op?null:dayKey(new Date())});openPartFiche($("cfPane").dataset.pk);renderCli();});
 
 /* ---------- facture client groupée ---------- */
 let gv=null;
