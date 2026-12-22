@@ -1011,7 +1011,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
 "use strict";
 /* ================= ARCHIV · noyau ================= */
 const PERSO=true; // remplacé par true pour la version perso
-const APPV="1.9.1";
+const APPV="1.9.2";
 const CONTACT="Noaro.taxi@gmail.com";
 const APP_URL_DEFAULT=PERSO?"https://adminarcher.github.io/archiv-perso/":"https://adminarcher.github.io/archiv/";
 const APP_NAME=PERSO?"Archiv Perso":"Archiv";
@@ -2392,7 +2392,7 @@ $("ivStops").addEventListener("input",e=>{const t=e.target;if(t.dataset.l!=null)
 $("ivStops").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;ivCtx.extras.splice(+b.dataset.rm,1);renderStops();renderInv();});
 function invCalc(){const r=rideOf(ivCtx.d,ivCtx.id);const ride=r2(r.a);const b=r2(ivCtx.base||0);const ex=ivCtx.extras.filter(x=>x.a>0);const sx=r2(ex.reduce((t,x)=>t+x.a,0));
   const manual=ivCtx.wait!=null;let w=manual?r2(ivCtx.wait):r2(ride-b-sx);let tot=manual?r2(b+w+sx):ride;
-  if(!manual&&w<0&&ex.some(x=>x.k==="mad")){w=0;tot=r2(b+sx);}return {ride,tot,b,ex,sx,w,manual};}
+  if(!manual&&w<0){w=0;tot=r2(b+sx);}return {ride,tot,b,ex,sx,w,manual};}
 function renderInv(){
   $("ivFromSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(norm(b.dataset.f)===norm(ivCtx.from))));
   const v=norm(ivCtx.to);$("ivToQuick").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(norm(b.dataset.to)===v)));
