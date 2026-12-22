@@ -460,6 +460,19 @@ a.btn{text-decoration:none;text-align:center;display:inline-flex;align-items:cen
 .cmpt small.pc{display:block;font-size:.8em;font-weight:500;opacity:.85}
 .cmpt td.up{color:var(--ok)}.cmpt td.down{color:var(--red-fg)}
 .autonote{margin-top:14px;padding:12px 14px;border:1px solid var(--violet-line);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;gap:10px;text-align:left;font-size:.92rem;max-width:420px}
+.guidev{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.gpane{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;min-height:100%}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--muted)}.gnum{font-family:var(--f-num);letter-spacing:.06em;text-transform:uppercase}
+.gdots{display:flex;gap:5px}.gdots span{flex:1;height:4px;border-radius:2px;background:var(--line)}.gdots span.on{background:var(--grad)}
+.gtitle{margin:6px 0 0;font-family:var(--f-num);font-size:2rem;line-height:1.05;text-transform:uppercase;letter-spacing:.02em;color:var(--gold)}
+.gbody{display:flex;flex-direction:column;gap:12px;flex:1}.glead{margin:0;font-size:1.05rem;line-height:1.45}
+.gpt{padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line-soft);line-height:1.45}
+.gsteps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px;line-height:1.45}.gsteps li::marker{color:var(--gold);font-weight:800}
+.gnav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;position:sticky;bottom:0;padding-top:10px;background:var(--bg)}
+.ppcard{margin-top:12px;padding:12px 14px;border:1px solid var(--gold-line);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;gap:8px;text-align:left;max-width:420px;width:100%}
+.ppi{display:flex;align-items:center;gap:10px;font-size:.95rem}.ppi .ck{width:22px;height:22px;font-size:.75rem}.ppi.ok{color:var(--muted);text-decoration:line-through}.ppi.ok .ck{background:var(--grad);border-color:transparent;color:var(--on-gold)}
+.banner.demo{border-color:var(--gold-line);background:var(--gold-bg)}.banner.demo .ic{background:var(--grad);color:var(--on-gold)}.banner.demo b{color:var(--gold)}
+.dayview{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .orow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
 .gvit{border:1px solid var(--line-soft);border-radius:12px;background:var(--deep);overflow:hidden}
 .gvit.on{border-color:var(--gold-line)}
@@ -545,6 +558,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
     </div>
     <button class="gear" role="tab" id="tabSet" aria-selected="false" aria-label="Paramètres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
+  <button class="banner demo" id="demoBanner" type="button" hidden><span class="ic">★</span><span id="demoTx">Mode essai · données fictives</span><b>Terminer</b></button>
   <button class="banner" id="bkBanner" type="button" hidden><span class="ic">!</span><span id="bkBannerTx">Sauvegarde de la semaine à faire</span><b>Sauvegarder</b></button>
   <button class="banner rs" id="resaBanner" type="button" hidden><span class="ic">⏰</span><span id="resaBannerTx"></span><b>Voir</b></button>
   <button class="banner" id="instBanner" type="button" hidden><span class="ic">↓</span><span>Installe Archiv sur ton écran d’accueil</span><b>Comment</b></button>
@@ -588,6 +602,9 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
     <button class="savebtn" id="suGo" type="button"><span class="sl">C’est parti</span><span class="sr" id="suGoR"></span></button>
   </div>
 
+  <!-- MISE EN ROUTE (guide pas à pas) -->
+  <div class="guidev" id="guideView" hidden><div class="gpane" id="gdPane"></div></div>
+
   <!-- VERROU -->
   <div class="lockv" id="lockView" hidden>
     <svg viewBox="0 0 1294 1300" style="width:70px;height:70px" aria-hidden="true"><use href="#logoA"/></svg>
@@ -604,6 +621,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
     <button class="bigcircle" id="startBtn" type="button"><span class="a">Débuter</span><span class="b">la journée</span></button>
     <div class="hn">L’heure de début de ta journée de travail sera enregistrée.</div>
     <div id="autoNote"></div>
+    <div id="ppBox"></div>
   </div>
 
   <!-- PAUSE -->
@@ -702,7 +720,8 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
 
 <!-- FENÊTRES -->
 <div class="sheet" id="daySheet" hidden><div class="pane">
-  <div class="row2"><h2>Courses de la journée</h2><button class="btn sec sm" data-close>Fermer</button></div>
+  <div class="row2"><h2 id="dayTitle">Courses de la journée</h2><button class="btn sec sm" data-close>Fermer</button></div>
+  <div class="dayview"><label class="field"><span>Voir un autre jour</span><input class="tagin" type="date" id="dayPick"></label><button class="btn sec sm" type="button" id="dayNow" hidden>Journée en cours</button></div>
   <div class="sumline"><div class="label">Total</div><div class="v" id="todaySum"></div></div>
   <div style="display:flex;justify-content:flex-end"><button class="copy" id="copyDay" type="button">Copier les lignes</button></div>
   <div class="list" id="todayList"></div>
@@ -954,6 +973,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
 
 <div class="sheet" id="invSheet" hidden><div class="pane">
   <div class="row2"><h2 id="ivTitle">Facture</h2><button class="btn sec sm" data-close>Fermer</button></div>
+  <div class="warnbox" id="ivFixNote" hidden><div><b>Correction d’une facture déjà donnée.</b> Si tu changes quelque chose, la facture garde sa date d’origine, prend le numéro suivi de « -M1 » et porte la mention « Facture modifiée le … à … », avec le numéro qu’elle remplace.</div></div>
   <div class="note" id="ivRide"></div>
   <div class="field"><span>Départ</span><div class="seg2" id="ivFromSeg"><button type="button" data-f="Monaco" aria-pressed="true">Monaco</button><button type="button" data-f="Aéroport de Nice" aria-pressed="false">✈ Prise en charge aéroport</button></div></div>
   <input class="tagin" id="ivFrom" placeholder="Lieu de départ">
@@ -978,7 +998,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
   <div class="qr" id="iqBox"></div>
   <div class="note" id="iqInfo" style="text-align:center"></div>
   <div class="row3"><button class="btn sec sm" id="iqShare" type="button">Envoyer le lien</button><button class="btn sec sm" id="iqCopy" type="button">Copier le lien</button></div>
-  <button class="btn sec sm" id="iqEdit" type="button">Modifier la facture</button>
+  <button class="btn sec sm" id="iqEdit" type="button">Corriger la facture</button>
 </div></div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -991,7 +1011,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
 "use strict";
 /* ================= ARCHIV · noyau ================= */
 const PERSO=true; // remplacé par true pour la version perso
-const APPV="1.7.1";
+const APPV="1.9.0";
 const CONTACT="Noaro.taxi@gmail.com";
 const APP_URL_DEFAULT=PERSO?"https://adminarcher.github.io/archiv-perso/":"https://adminarcher.github.io/archiv/";
 const APP_NAME=PERSO?"Archiv Perso":"Archiv";
@@ -1252,6 +1272,7 @@ function renderCourse(){
   if(!profile)return;
   tidyShifts();
   {const N=$("autoNote");if(N){N.innerHTML=autoNoteHtml();if($("anOk"))$("anOk").onclick=()=>{LS.del("autoClosed");N.innerHTML="";};if($("anMail"))$("anMail").onclick=()=>{const k=LS.get("autoClosed",null);LS.del("autoClosed");N.innerHTML="";if(k&&shifts[k])openEnd(k);};}}
+  {const B=$("ppBox");if(B){B.innerHTML=ppHtml();if($("ppHide"))$("ppHide").onclick=()=>{settings.ppHide=1;save("settings");B.innerHTML="";};if($("ppGuide"))$("ppGuide").onclick=openGuide;}}
   const k=curShift();const sh=k?shifts[k]:null;const pz=sh?openPause(sh):null;
   const on=tab==="in"&&!locked;
   $("homeView").hidden=!(on&&!k);$("pauseView").hidden=!(on&&pz);$("rideView").hidden=!(on&&k&&!pz);
@@ -1274,8 +1295,10 @@ function renderDay(){
   if(g){const p=s.total/g;$("goalL").textContent=p>=1?"Objectif atteint 🎉":"Objectif du jour · reste "+eur(Math.max(0,g-s.total));
     $("goalV").textContent=eur(s.total)+" / "+eur(g)+" · "+Math.round(p*100)+" %";$("goalF").style.width=Math.min(100,p*100).toFixed(1)+"%";$("goalBox").classList.toggle("done",p>=1);}
   const tg=tagText(tags[curDayKey()]);$("incTx").textContent=tg||"Incident";$("incBtn").classList.toggle("on",!!tg);
-  $("todaySum").textContent=plural(s.n,"course")+" · "+eur(s.total,true);
-  const L=$("todayList");L.innerHTML="";const rides=all.slice().reverse();
+  const listR=dayView?(days[dayView]||[]).map(r=>Object.assign({d:dayView},r)).sort((a,b)=>(a.t||"")<(b.t||"")?-1:1):all;const sL=dayView?stats(listR):s;
+  $("todaySum").textContent=plural(sL.n,"course")+" · "+eur(sL.total,true);
+  $("dayTitle").textContent=dayView?"Courses du "+fmtK(dayView):"Courses de la journée";$("dayNow").hidden=!dayView;if($("dayPick").value!==(dayView||""))$("dayPick").value=dayView||"";
+  const L=$("todayList");L.innerHTML="";const rides=listR.slice().reverse();if(!rides.length)L.innerHTML='<div class="empty">'+(dayView?"Aucune course ce jour-là.":"Aucune course pour l’instant.")+'</div>';
   if(!rides.length){L.innerHTML='<div class="empty">Aucune course pour l’instant.</div>';return;}
   for(const r of rides){const k=r.d;const row=document.createElement("div");row.className="ride"+(r.x?" ann":"");
     row.innerHTML='<span class="ln"><b></b><small></small></span><span class="acts"><button class="ib lkb'+(r.cl||r.ptk?' done':'')+'" type="button" data-lk aria-label="Relier à un client ou un partenaire">'+(r.cl||r.ptk?'Lié ✓':'Lier')+'</button>'+(r.x?'':'<button class="ib'+(r.inv?' done':'')+'" type="button" aria-label="Facture">'+(r.inv?'Facture ✓':'Facture')+'</button>')+'<button class="x" aria-label="Supprimer cette course">×</button></span>';
@@ -1287,9 +1310,12 @@ function renderDay(){
     btn.onclick=()=>{if(btn.dataset.armed){days[k]=(days[k]||[]).filter(z=>z.id!==r.id);if(!days[k].length)delete days[k];save("days");renderAll();toast("Course supprimée");}
       else{btn.dataset.armed="1";btn.textContent="Suppr. ?";btn.style.color="var(--red)";setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent="×";btn.style.color="";}},3000);}};
     L.appendChild(row);}}
-document.querySelectorAll(".daycell").forEach(b=>b.onclick=()=>{$("daySheet").hidden=false;});
-$("goalBox").onclick=()=>{$("daySheet").hidden=false;};
-$("copyDay").onclick=()=>copyText(dayRides().map(lineOf).join("\n"),"Lignes copiées");
+document.querySelectorAll(".daycell").forEach(b=>b.onclick=()=>{dayView=null;renderDay();$("daySheet").hidden=false;});
+$("goalBox").onclick=()=>{dayView=null;renderDay();$("daySheet").hidden=false;};
+$("copyDay").onclick=()=>copyText((dayView?(days[dayView]||[]).map(r=>Object.assign({d:dayView},r)):dayRides()).map(lineOf).join("\n"),"Lignes copiées");
+let dayView=null;
+$("dayPick").onchange=()=>{const v=$("dayPick").value;dayView=v&&v!==dayKey(new Date())||v&&!curShift()?v:null;renderDay();};
+$("dayNow").onclick=()=>{dayView=null;renderDay();};
 document.querySelectorAll(".sheet").forEach(sh=>{sh.addEventListener("click",e=>{if(e.target===sh||e.target.hasAttribute("data-close"))sh.hidden=true;});});
 function copyText(txt,ok){if(!txt){toast("Rien à copier");return;}
   const fb=()=>{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(ok||"Copié");}catch(e){toast("Copie impossible ici");}ta.remove();};
@@ -1912,7 +1938,7 @@ function makeSharer(key,btnId,stId,labels,prepare,onDone){
     const res=await shareFiles(S.ready.files,S.ready.meta);
     if(res.aborted){setMail(stId,"","Envoi annulé. Touche à nouveau le bouton pour recommencer.");return;}
     if(!res.ok){setMail(stId,"err","Le partage n’a pas fonctionné sur cet appareil.");return;}
-    setMail(stId,"ok",labels.done(S.ready,res));if(onDone)onDone(S.ready,res);};}
+    setMail(stId,"ok",labels.done(S.ready,res));if(key==="end"&&!settings.mailOk){settings.mailOk=1;save("settings");}if(onDone)onDone(S.ready,res);};}
 function resetSharer(key){const S=SHARERS[key];if(!S)return;S.ready=null;S.busy=false;const b=$(S.btnId);b.textContent=S.labels.prep;b.disabled=false;setMail(S.stId,"","");}
 async function prepareSharer(key){const S=SHARERS[key];if(!S||S.busy)return;$(S.btnId).click();}
 
@@ -2315,7 +2341,7 @@ function smallestRow(commune){const n=norm(commune);const rows=grid().filter(g=>
 function baseFare(from,to,van){const other=norm(from)!==norm("Monaco")?from:to;let b=smallestRow(other);if(b==null&&norm(to)!==norm("Monaco"))b=smallestRow(to);if(b==null)b=smallestRow("Monaco");return b==null?null:(van?vanAmt(b):b);}
 function nextInvNo(){const y=new Date().getFullYear();const I=settings.inv&&settings.inv.y===y?settings.inv:{y,n:0};I.n++;settings.inv=I;save("settings");return y+"-"+String(I.n).padStart(4,"0");}
 function encInv(o){const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
-function invUrl(r){const I=r.inv;const o={n:profile.lic||"",no:I.no,d:I.d,f:I.f,t:I.t,b:I.b,w:I.w,tot:I.tot};if(I.i&&I.i.length)o.i=I.i;
+function invUrl(r){const I=r.inv;const o={n:profile.lic||"",no:I.no,d:I.d,f:I.f,t:I.t,b:I.b,w:I.w,tot:I.tot};if(I.i&&I.i.length)o.i=I.i;if(I.mod){o.md=I.mod;o.on=I.on;}
   const F=fac();if(F.showPrenom&&F.prenom.trim())o.pn=F.prenom.trim();if(F.showTel&&F.tel.trim())o.tl=F.tel.trim();if(F.showCentrale&&F.centrale.trim())o.ct=F.centrale.trim();return appUrl()+INV_PAGE+"#"+encInv(o);}
 
 /* barre « Facture » juste après l'enregistrement d'une course */
@@ -2328,6 +2354,7 @@ $("goBtn").addEventListener("click",()=>{$("invBar").hidden=true;});
 $("rideView").addEventListener("pointerdown",e=>{if(!e.target.closest("#invBar")&&e.target.closest("#fareChips,#amount,#details,#cancelled,#vanBtn"))$("invBar").hidden=true;});
 
 function openInvoice(d,id){const r=rideOf(d,id);if(!r)return;const I=r.inv||null;
+  if($("ivFixNote"))$("ivFixNote").hidden=!I;
   const dest=r.dest||zoneOf(baseOf(r))||"";
   ivCtx={d,id,from:I?I.f:"Monaco",to:I?I.t:dest,base:I?I.b:null,extras:I&&I.i?I.i.map(x=>({k:/^aller/i.test(x[0])?"ar":/^mise/i.test(x[0])?"mad":"stop",l:x[0],a:x[1],m:x[2]||null,at:true})):[],baseTouched:!!I,wait:null};
   if(!I&&r.mad){ivCtx.to="Monaco";ivCtx.base=0;ivCtx.baseTouched=true;ivCtx.extras=[{k:"mad",l:"Mise à disposition",m:r.mad,a:r2(r.a),at:true}];}
@@ -2380,8 +2407,12 @@ function renderInv(){
   const hasMad=C.ex.some(x=>x.k==="mad");const ok=(C.b>0||hasMad)&&C.w>=0&&ivCtx.from.trim()&&ivCtx.to.trim();$("ivMake").disabled=!ok;
   $("ivMakeR").textContent=!(C.b>0||hasMad)?"prix de base":C.w<0?"base + suppléments > total":!ivCtx.from.trim()||!ivCtx.to.trim()?"départ et arrivée":"total "+eur(C.tot,true);}
 $("ivMake").onclick=()=>{if($("ivMake").disabled)return;const r=rideOf(ivCtx.d,ivCtx.id);if(!r)return;const C=invCalc();
-  const rt=(r.t||"00:00");const inv={no:r.inv?r.inv.no:nextInvNo(),d:ivCtx.d+"T"+(r.f||rt),f:ivCtx.from.trim(),t:ivCtx.to.trim(),b:C.b,w:Math.max(0,C.w),tot:C.tot,i:C.ex.map(x=>x.k==="mad"?[madLabel(x.m),r2(x.a),Math.round(+x.m||0)]:[(x.l||"").trim()||(x.k==="ar"?"Aller / retour":"Dépose intermédiaire"),r2(x.a)])};
+  const rt=(r.t||"00:00");const O=r.inv||null;const inv={no:O?O.no:nextInvNo(),d:O?O.d:ivCtx.d+"T"+(r.f||rt),f:ivCtx.from.trim(),t:ivCtx.to.trim(),b:C.b,w:Math.max(0,C.w),tot:C.tot,i:C.ex.map(x=>x.k==="mad"?[madLabel(x.m),r2(x.a),Math.round(+x.m||0)]:[(x.l||"").trim()||(x.k==="ar"?"Aller / retour":"Dépose intermédiaire"),r2(x.a)])};
   if(!inv.i.length)delete inv.i;
+  if(O){const sig=x=>JSON.stringify([x.f,x.t,x.b,x.w,x.tot,x.i||[]]);
+    if(sig(O)===sig(inv)){Object.assign(inv,{no:O.no,on:O.on,m:O.m,mod:O.mod,h:O.h});Object.keys(inv).forEach(k=>inv[k]==null&&delete inv[k]);}
+    else{const base=O.on||O.no;const m=(+O.m||0)+1;const now=new Date();
+      Object.assign(inv,{on:base,no:base+"-M"+m,m,mod:dayKey(now)+"T"+hm(now),h:(O.h||[]).concat([{no:O.no,tot:O.tot,at:O.mod||O.d}])});}}
   const patch={inv};if(Math.abs(C.tot-C.ride)>0.005)patch.a=C.tot;
   setRide(ivCtx.d,ivCtx.id,patch);$("invSheet").hidden=true;renderDay();showInvQr(ivCtx.d,ivCtx.id);};
 let iqUrl="";
@@ -2389,7 +2420,7 @@ function showInvQr(d,id){const r=rideOf(d,id);if(!r||!r.inv)return;iqUrl=invUrl(
   $("iqTitle").textContent="Facture "+r.inv.no;
   try{const qr=qrcode(0,"L");qr.addData(iqUrl);qr.make();$("iqBox").innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true});}
   catch(e){$("iqBox").innerHTML='<div style="width:200px;height:200px;display:flex;align-items:center;justify-content:center;color:#333;font:14px sans-serif;text-align:center">QR code indisponible hors connexion : utilise « Envoyer le lien »</div>';}
-  $("iqInfo").innerHTML=esc(r.inv.f+" → "+r.inv.t)+' · <b class="gold">'+esc(eur(r.inv.tot,true))+'</b>';
+  $("iqInfo").innerHTML=esc(r.inv.f+" → "+r.inv.t)+' · <b class="gold">'+esc(eur(r.inv.tot,true))+'</b>'+(r.inv.mod?'<br><small>Modifiée le '+esc(fmtK(r.inv.mod.slice(0,10)))+' à '+hh(r.inv.mod.slice(11,16))+' · remplace la n° '+esc(r.inv.on)+'</small>':'');
   $("iqEdit").onclick=()=>{$("invQr").hidden=true;openInvoice(d,id);};$("invQr").hidden=false;}
 $("iqCopy").onclick=()=>copyText(iqUrl,"Lien de la facture copié");
 $("iqShare").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"Facture taxi",text:"Votre facture / Your invoice :",url:iqUrl});}catch(e){}}else copyText(iqUrl,"Lien de la facture copié");};
@@ -2554,7 +2585,13 @@ function gvAuto(it){return r2(it.a-it.lines.reduce((t,x)=>t+(+x.a||0),0));}
 function htOf(v){return r2(v/(1+CA_TVA/100));}
 function gvTotals(){const S=gv.items.filter(i=>i.sel);const ttc=r2(S.reduce((t,i)=>t+i.a,0));const ht=r2(S.reduce((t,i)=>t+htOf(i.a),0));return {n:S.length,ttc,ht,tva:r2(ttc-ht)};}
 function dueTxt(D,dt){if(!D||D.k==="none")return "";if(D.k==="rec")return "À réception";if(D.k==="days"){const n=Math.max(0,parseInt(D.n,10)||0);const x=new Date(dt+"T12:00");x.setDate(x.getDate()+n);return "À "+n+" jours ("+fmtD(x)+")";}return (D.txt||"").trim();}
-function openGroup(clId){const c=cliById(clId);if(!c)return;
+function itemFromSaved(x){const base={ref:x.ref,d:x.d,t:x.t,a:x.a,route:x.route,info:x.route,sel:true,unpaid:true};
+  if(x.src)return Object.assign(base,{mode:x.src.mode,lines:x.src.lines.map(l=>Object.assign({},l))});
+  if(x.det){const L=x.det.map(([l,h])=>({l,a:r2(h*(1+CA_TVA/100))}));const sm=L.reduce((t,l)=>t+l.a,0);if(L.length)L[L.length-1].a=r2(L[L.length-1].a+x.a-sm);return Object.assign(base,{mode:"det",lines:L});}
+  return Object.assign(base,{mode:"tot",lines:[{l:"Prix de la course",a:x.a}]});}
+function openGroup(clId,gid){const c=cliById(clId);if(!c)return;const GE=gid?ginvById(gid):null;
+  if(GE){const inG=new Set(GE.items.map(x=>x.ref));const more=unpaidOf(clId).filter(r=>(!r.x||r.a>0)&&!r.gi).map(r=>Object.assign(r.ow?itemOfOwe(r):itemOfRide(r),{sel:false,unpaid:true})).filter(it=>!inG.has(it.ref));
+    gv={cl:clId,edit:GE.id,items:GE.items.map(itemFromSaved).concat(more),due:own(GE.due||fac().due),more:false};renderGroup();$("gvSheet").hidden=false;$("gvPane").scrollTop=0;return;}
   const U=unpaidOf(clId).filter(r=>!r.x||r.a>0);const lim=dayKey(new Date(Date.now()-120*864e5));
   const recent=allRides().filter(r=>r.cl===clId&&!r.np&&!r.x&&r.d>=lim&&!r.gi).reverse();
   const recentO=owes.filter(o=>o.cl===clId&&!o.np&&!o.gi&&o.d>=lim);
@@ -2564,6 +2601,7 @@ function openGroup(clId){const c=cliById(clId);if(!c)return;
 function gvItemHtml(it,i){const auto=gvAuto(it);
   let h='<div class="gvit'+(it.sel?' on':'')+'"><button class="gvsel" type="button" data-sel="'+i+'" aria-pressed="'+!!it.sel+'"><span class="ck">✓</span><span class="rsub"><b>'+esc(fmtK(it.d))+' · '+hh(it.t)+'</b> · '+esc(it.info)+(it.unpaid?'':'<br><em>déjà payée</em>')+'</span><span class="pa">'+esc(eur(it.a,true))+'</span></button>';
   if(it.sel){h+='<div class="gvbody"><input class="tagin" data-route="'+i+'" value="'+esc(it.route)+'" placeholder="Trajet affiché sur la facture">'+
+    '<label class="field"><span>Montant facturé (€ TTC)</span><input class="tagin" data-amt="'+i+'" inputmode="decimal" value="'+esc(String(it.a).replace(".",","))+'"></label>'+
     '<div class="seg2" data-mode="'+i+'"><button type="button" data-m="tot" aria-pressed="'+(it.mode==="tot")+'">Prix total</button><button type="button" data-m="det" aria-pressed="'+(it.mode==="det")+'">Détail</button></div>';
     if(it.mode==="det"){h+='<div class="list">'+it.lines.map((x,j)=>x.mad?madRowHtml(i+'.'+j,x,"gv"):'<div class="stoprow"><input class="tagin" data-ll="'+i+'.'+j+'" value="'+esc(x.l)+'" aria-label="Libellé"><input class="tagin num" data-la="'+i+'.'+j+'" inputmode="decimal" placeholder="€" value="'+(x.a!=null?esc(String(x.a).replace(".",",")):"")+'" aria-label="Montant TTC"><button class="btn sec sm" type="button" data-lrm="'+i+'.'+j+'" aria-label="Retirer"'+(it.lines.length<2?' disabled':'')+'>✕</button></div>').join("")+'</div>'+
       '<div class="gvauto" id="gvAuto'+i+'"'+(auto<0?' style="color:var(--red-fg)"':'')+'>'+(auto<-0.004?"Les lignes dépassent le montant de la course de "+esc(eur(-auto,true)):auto>0.004?"Attente / trafic (calculé tout seul) : "+esc(eur(auto,true)):"Le détail est complet.")+'</div>'+
@@ -2573,7 +2611,7 @@ function gvItemHtml(it,i){const auto=gvAuto(it);
   return h+'</div>';}
 function renderGroup(){const c=cliById(gv.cl);if(!c){$("gvSheet").hidden=true;return;}const F=fac();const T=gvTotals();
   const main=gv.items.filter(i=>i.unpaid),other=gv.items.filter(i=>!i.unpaid);
-  let h='<div class="row2"><h2>Facture client</h2><button class="btn sec sm" data-close>Fermer</button></div>'+
+  let h='<div class="row2"><h2>'+(gv.edit?"Modifier la facture "+esc((ginvById(gv.edit)||{}).no||""):"Facture client")+'</h2><button class="btn sec sm" data-close>Fermer</button></div>'+
     '<div class="note">Pour <b>'+esc(c.rs||cliName(c))+'</b>'+(c.rs?' · '+esc(cliName(c)):'')+'</div>';
   const miss=[];if(!(c.fadr||c.adr))miss.push("l’adresse de facturation du client");if(!F.adr)miss.push("ton adresse postale");if(!F.iban)miss.push("ton IBAN");
   if(miss.length)h+='<div class="warnbox"><div><b>À compléter :</b> '+esc(miss.join(", "))+'. La facture peut être créée sans, mais elle sera plus complète avec.</div><div class="row3"><button class="btn sec sm" type="button" id="gvEditCl">Fiche du client</button><button class="btn sec sm" type="button" id="gvEditMe">Ma facture</button></div></div>';
@@ -2586,7 +2624,7 @@ function renderGroup(){const c=cliById(gv.cl);if(!c){$("gvSheet").hidden=true;re
     (D.k==="days"?'<label class="field"><span>Nombre de jours</span><input class="tagin" id="gvDueN" inputmode="numeric" value="'+esc(D.n)+'"></label>':'')+
     (D.k==="free"?'<input class="tagin" id="gvDueT" placeholder="Ex. Paiement fin de mois" value="'+esc(D.txt)+'">':'')+'</section>';
   h+='<section class="card"><div class="mini" id="gvTot">'+gvTotHtml(T)+'</div></section>'+
-    '<button class="savebtn" id="gvMake" type="button"'+(T.n?'':' disabled')+'><span class="sl">Créer la facture</span><span class="sr" id="gvMakeR">'+(T.n?plural(T.n,"course"):"choisis des courses")+'</span></button>';
+    '<button class="savebtn" id="gvMake" type="button"'+(T.n?'':' disabled')+'><span class="sl">'+(gv.edit?"Enregistrer les modifications":"Créer la facture")+'</span><span class="sr" id="gvMakeR">'+(T.n?plural(T.n,"course"):"choisis des courses")+'</span></button>';
   $("gvPane").innerHTML=h;}
 function gvAutoUpd(it,i){const auto=gvAuto(it);const A=$("gvAuto"+i);if(A){A.style.color=auto<-0.004?"var(--red-fg)":"";A.textContent=auto<-0.004?"Les lignes dépassent le montant de la course de "+eur(-auto,true):auto>0.004?"Attente / trafic (calculé tout seul) : "+eur(auto,true):"Le détail est complet.";}}
 function gvTotHtml(T){return '<div class="r"><span>'+plural(T.n,"course")+' · total HT</span><span>'+esc(eur(T.ht,true))+'</span></div><div class="r"><span>TVA '+CA_TVA+' %</span><span>'+esc(eur(T.tva,true))+'</span></div><div class="r"><span><b>Total TTC</b></span><span><b>'+esc(eur(T.ttc,true))+'</b></span></div>';}
@@ -2605,6 +2643,7 @@ $("gvPane").addEventListener("click",e=>{const b=e.target.closest("button");if(!
   if(b.id==="gvMake")makeGroup();});
 $("gvPane").addEventListener("input",e=>{const t=e.target;
   if(t.dataset.route!=null){gv.items[+t.dataset.route].route=t.value;return;}
+  if(t.dataset.amt!=null){const i=+t.dataset.amt;const it=gv.items[i];const v=num(t.value);if(v!=null&&v>=0){it.a=r2(v);gvAutoUpd(it,i);const T=$("gvTot");if(T)T.innerHTML=gvTotHtml(gvTotals());const pa=$("gvPane").querySelector('[data-sel="'+i+'"] .pa');if(pa)pa.textContent=eur(it.a,true);}return;}
   if(t.dataset.ll){const {it,j}=gvIdx(t.dataset.ll);it.lines[j].l=t.value;return;}
   if(t.dataset.gvmh!=null||t.dataset.gvmm!=null){const key=t.dataset.gvmh!=null?t.dataset.gvmh:t.dataset.gvmm;const {it,i,j}=gvIdx(key);const x=it.lines[j];x.m=madMin($("gvPane"),"gv",key);madAuto(x,$("gvPane").querySelector('[data-la="'+key+'"]'));gvAutoUpd(it,i);return;}
   if(t.dataset.la){const {it,i,j}=gvIdx(t.dataset.la);it.lines[j].a=num(t.value);it.lines[j].at=true;const auto=gvAuto(it);const A=$("gvAuto"+i);
@@ -2616,16 +2655,17 @@ function gvLinesHT(it){/* lignes détaillées converties en HT ; la dernière ab
 function makeGroup(){const c=cliById(gv.cl);if(!c)return;const S=gv.items.filter(i=>i.sel).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?-1:1);if(!S.length){toast("Choisis au moins une course");return;}
   const bad=S.find(it=>it.mode==="det"&&gvAuto(it)<-0.004);if(bad){toast("Le détail du "+fmtK(bad.d)+" dépasse le montant de la course");return;}
   if(gv.due.k==="days"&&!(parseInt(gv.due.n,10)>=0)){toast("Indique le nombre de jours");return;}
-  const F=fac();const T=gvTotals();const dt=dayKey(new Date());const no=nextInvNo();
-  const G={id:uid("gi"),no,dt,cl:c.id,
+  const F=fac();const T=gvTotals();const GE=gv.edit?ginvById(gv.edit):null;const dt=GE?GE.dt:dayKey(new Date());const no=GE?GE.no:nextInvNo();
+  const G={id:GE?GE.id:uid("gi"),no,dt,cl:c.id,
     to:{name:c.rs||cliName(c),att:c.rs&&norm(c.rs)!==norm(cliName(c))&&!norm(c.rs).includes(norm(cliName(c)))?cliName(c):"",adr:c.fadr||c.adr||"",email:c.femail||""},
     from:{name:profile.name||"",lic:profile.lic||"",tel:F.tel||"",email:F.email||profile.email||"",adr:F.adr||"",iban:F.iban||"",cust:F.cust.filter(x=>(x.l||"").trim()&&(x.v||"").trim()).map(x=>[x.l.trim(),x.v.trim()]),logo:!!(F.useLogo&&logo)},
     per:{from:S[0].d,to:S[S.length-1].d},due:own(gv.due),dueTxt:dueTxt(gv.due,dt),
-    items:S.map(it=>({ref:it.ref,d:it.d,t:it.t,route:(it.route||"").trim()||it.info,a:it.a,ht:htOf(it.a),det:it.mode==="det"?gvLinesHT(it):null})),
-    ht:T.ht,tva:T.tva,ttc:T.ttc,paid:null};
-  ginvs.push(G);setFac({due:own(gv.due)});
-  G.items.forEach(it=>{const p=it.ref.split("|");if(p[0]==="r")setRide(p[1],p[2],{gi:no});else setOwe(p[1],{gi:no});});
-  save("ginvs","settings");$("gvSheet").hidden=true;openFiche(c.id);openGinv(G.id,true);toast("Facture "+no+" créée");}
+    items:S.map(it=>({ref:it.ref,d:it.d,t:it.t,route:(it.route||"").trim()||it.info,a:it.a,ht:htOf(it.a),det:it.mode==="det"?gvLinesHT(it):null,src:{mode:it.mode,lines:it.lines.map(l=>Object.assign({},l))}})),
+    ht:T.ht,tva:T.tva,ttc:T.ttc,paid:GE?GE.paid:null};
+  if(GE){const keep=new Set(G.items.map(x=>x.ref));GE.items.forEach(x=>{if(keep.has(x.ref))return;const p=x.ref.split("|");if(p[0]==="r")setRide(p[1],p[2],{gi:null});else setOwe(p[1],{gi:null});});ginvs=ginvs.map(g=>g.id===GE.id?G:g);}
+  else{ginvs.push(G);setFac({due:own(gv.due)});}
+  G.items.forEach(it=>{const p=it.ref.split("|");if(p[0]==="r"){const r=rideOf(p[1],p[2]);const pt={gi:no};if(r&&Math.abs((+r.a||0)-it.a)>0.004)pt.a=it.a;setRide(p[1],p[2],pt);}else{const o=owes.find(x=>x.id===p[1]);const pt={gi:no};if(o&&Math.abs((+o.a||0)-it.a)>0.004)pt.a=it.a;setOwe(p[1],pt);}});
+  save("ginvs","settings");$("gvSheet").hidden=true;openFiche(c.id);openGinv(G.id,!GE);toast("Facture "+no+(GE?" modifiée":" créée"));}
 
 /* ---------- facture créée : partager, marquer réglée ---------- */
 function ginvById(id){return ginvs.find(g=>g.id===id)||null;}
@@ -2637,13 +2677,14 @@ function openGinv(id,fresh){const G=ginvById(id);if(!G)return;
     '<div class="r"><span>Total TTC</span><span><b>'+esc(eur(G.ttc,true))+'</b></span></div>'+(G.dueTxt?'<div class="r"><span>Échéance</span><span>'+esc(G.dueTxt)+'</span></div>':'')+
     '<div class="r"><span>État</span><span>'+(G.paid?'réglée le '+esc(fmtK(G.paid)):'à régler')+'</span></div></div>'+
     (fresh?'<div class="note">La facture est enregistrée. Envoie le PDF au client : Mail, WhatsApp ou Fichiers.</div>':'')+
-    '<button class="btn pri" type="button" id="giShare">Partager le PDF</button>'+
+    '<button class="btn pri" type="button" id="giShare">Partager le PDF</button><button class="btn sec" type="button" id="giEdit">Modifier la facture</button>'+
     (G.paid?'<button class="btn sec" type="button" id="giUnpaid">Remettre « à régler »</button>':'<button class="btn vio" type="button" id="giPaid">Facture réglée : marquer ses courses payées</button>')+
     '<div class="mailst" id="giSt" hidden></div>';
   $("giPane").innerHTML=h;$("giSheet").hidden=false;
   $("giShare").onclick=async()=>{let f;try{f=ginvFile(G);}catch(e){setMail("giSt","err",e&&e.message==="pdf"?"Le module PDF n’a pas chargé. Ouvre Archiv une fois avec du réseau, puis réessaie.":"PDF impossible : "+(e&&e.message||"erreur"));return;}
     const r=await shareFiles([f],{title:"Facture "+G.no,text:"Facture "+G.no+" · "+(profile.name||"")});
     if(r.aborted)return;setMail("giSt",r.ok?"ok":"err",r.ok?(r.shared?"PDF transmis.":"PDF enregistré dans Téléchargements."):"Le partage n’a pas fonctionné sur cet appareil.");};
+  $("giEdit").onclick=()=>{$("giSheet").hidden=true;openGroup(G.cl,G.id);};
   const td=dayKey(new Date());
   if($("giPaid"))$("giPaid").onclick=()=>armBtn($("giPaid"),"Confirmer : "+eur(G.ttc,true)+" reçus",()=>{G.paid=td;G.items.forEach(it=>{const p=it.ref.split("|");if(p[0]==="r")setRide(p[1],p[2],{np:null,pp:td});else setOwe(p[1],{np:null,pp:td});});save("ginvs");openGinv(G.id);openFiche(G.cl);$("giSheet").hidden=false;renderCli();toast("Facture "+G.no+" réglée");});
   if($("giUnpaid"))$("giUnpaid").onclick=()=>armBtn($("giUnpaid"),"Confirmer",()=>{G.paid=null;G.items.forEach(it=>{const p=it.ref.split("|");if(p[0]==="r"){const r=rideOf(p[1],p[2]);if(r)setRide(p[1],p[2],{np:1,pp:null});}else setOwe(p[1],{np:1,pp:null});});save("ginvs");openGinv(G.id);openFiche(G.cl);$("giSheet").hidden=false;renderCli();});}
@@ -2834,6 +2875,117 @@ async function shareAiExport(stId){let blob;try{blob=buildAiXlsx();}catch(e){set
   const name="Archiv_IA_"+(profile.lic||"taxi")+"_"+dayKey(new Date())+".xlsx";
   const r=await shareFiles([{name,blob,type:blob.type}],{title:"Mes données Archiv",text:"Données d’activité Archiv · Taxi N°"+(profile.lic||"")});
   if(r.aborted)return;setMail(stId,r.ok?"ok":"err",r.ok?(r.shared?"Fichier transmis. Donne-le à ton IA et pose ta question.":"Fichier enregistré dans Téléchargements."):"Le partage n’a pas fonctionné sur cet appareil.");}
+
+/* ================= MISE EN ROUTE (guide pas à pas) ================= */
+let gStep=0,gF=null;
+const G_STEPS=[
+ {t:"Bienvenue dans Archiv",h:()=>'<p class="glead">Avant de commencer, trois choses à savoir sur tes données.</p>'+
+   '<div class="gpt"><b>Tout reste sur ton téléphone.</b> Archiv n’a ni serveur ni compte. Aucune course, aucun montant, aucun client ne part sur Internet.</div>'+
+   '<div class="gpt"><b>Personne ne voit tes données.</b> Ni Archer, ni un autre taxi, ni l’administration.</div>'+
+   '<div class="gpt"><b>C’est toi qui décides.</b> Un fichier ne sort de ton téléphone que quand tu l’envoies toi-même : email du soir, sauvegarde, export.</div>'},
+ {t:"Tes trois sauvegardes",h:()=>'<p class="glead">Comme tout reste sur ton téléphone, c’est à toi de garder une copie. Archiv t’en propose trois.</p>'+
+   '<div class="gpt"><b>1. Copie des lignes</b> · Touche <i>CA journée</i>, puis <i>Copier les lignes</i> : ta journée en texte, à coller dans tes notes ou un message.</div>'+
+   '<div class="gpt"><b>2. Email du soir</b> · À la <i>Fin de journée</i>, Archiv prépare le PDF, l’Excel, les factures du jour et une copie de tes données, que tu t’envoies par email.</div>'+
+   '<div class="gpt"><b>3. Sauvegarde de la semaine</b> · Un fichier complet, factures comprises, à ranger dans iCloud Drive ou Google Drive. C’est lui qui permet de tout retrouver sur un nouveau téléphone.</div>'+
+   '<div class="warnbox"><div><b>Important :</b> sans sauvegarde, si tu perds ou changes de téléphone, tes données sont perdues.</div></div>'},
+ {t:"Une adresse email pour Archiv",h:()=>'<p class="glead">Crée une adresse email rien que pour Archiv. Tous tes rapports arrivent au même endroit, séparés de ta boîte personnelle, et tu les retrouves facilement.</p>'+
+   '<div class="gpt">Exemple : <b>taxi'+esc(String(profile.lic||"36").replace(/\D/g,"")||"36")+'.monaco@gmail.com</b></div>'+
+   '<a class="btn sec" href="https://accounts.google.com/signup" target="_blank" rel="noopener">Créer une adresse Gmail gratuite</a>'+
+   '<label class="field"><span>Adresse de l’email du soir</span><input class="tagin" id="gdEmail" type="email" inputmode="email" autocomplete="email" placeholder="taxi'+esc(String(profile.lic||"36"))+'.monaco@gmail.com" value="'+esc(gF.email)+'"></label>'+
+   '<div class="note">Tu pourras la changer à tout moment dans Paramètres › Profil.</div>',
+   save:()=>{const v=($("gdEmail")||{}).value;if(v==null)return true;const e=v.trim();if(e&&!validEmail(e)){toast("Adresse email invalide");return false;}gF.email=e;profile.email=e;save("profile");return true;}},
+ {t:"Fin de journée automatique",h:()=>'<p class="glead">Si tu oublies de toucher <i>Fin de journée</i>, Archiv ferme ta journée tout seul à l’heure choisie, en gardant l’heure de ta dernière course comme heure de fin.</p>'+
+   '<label class="field"><span>Heure de fermeture automatique</span><input class="tagin" id="gdEnd" type="time" value="'+esc(gF.end)+'"></label>'+
+   '<div class="gpt"><b>Tu travailles de jour</b> (par exemple 7 h – 19 h) : mets 22:00.</div><div class="gpt"><b>Tu travailles de nuit</b> (par exemple 18 h – 3 h) : mets 06:00. Ta journée reste ouverte après minuit.</div>'+
+   '<div class="note">Par défaut : 05:00, qui convient à presque tout le monde.</div>',
+   save:()=>{const v=($("gdEnd")||{}).value;if(v&&/^\d{1,2}:\d{2}$/.test(v)){gF.end=v;settings.endAt=v;save("settings");}return true;}},
+ {t:"Objectif du jour",opt:true,h:()=>'<p class="glead">Fixe-toi un chiffre d’affaires à atteindre chaque jour. Une jauge sur la page Course te montre où tu en es.</p>'+
+   '<label class="field"><span>Objectif journalier (€ TTC)</span><input class="tagin" id="gdGoal" inputmode="decimal" placeholder="Ex. 500" value="'+(gF.goal?esc(String(gF.goal).replace(".",",")):"")+'"></label>'+
+   '<div class="note">Facultatif. Laisse vide si tu n’en veux pas.</div>',
+   save:()=>{const el=$("gdGoal");if(!el)return true;const v=num(el.value);gF.goal=v&&v>0?r2(v):null;settings.goal=gF.goal;save("settings");return true;}},
+ {t:"Sauvegarde de la semaine",h:()=>{const W=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+   return '<p class="glead">Choisis le jour où Archiv te rappelle de faire ta sauvegarde complète. Un bandeau s’affiche tant qu’elle n’est pas faite.</p>'+
+   '<label class="field"><span>Jour du rappel</span><select class="tagin" id="gdBk">'+W.map((d,i)=>'<option value="'+i+'"'+(gF.bk===i?" selected":"")+'>'+d[0].toUpperCase()+d.slice(1)+'</option>').join("")+'</select></label>'+
+   '<div class="gpt">Le jour venu, touche le bandeau, puis <i>Sauvegarder maintenant</i>, et choisis <b>Enregistrer dans Fichiers</b> (iCloud Drive) ou <b>Google Drive</b>.</div>';},
+   save:()=>{const el=$("gdBk");if(el){gF.bk=+el.value;settings.backupDay=gF.bk;save("settings");}return true;}},
+ {t:"La facture d’une course",h:()=>{const F=fac();
+   return '<p class="glead">Ton client veut une facture ? Elle se fait en quelques secondes, sans papier.</p>'+
+   '<ol class="gsteps"><li>Après la course, touche <b>Facture</b> dans la barre qui apparaît en bas (pendant 3 minutes), ou plus tard dans <i>CA journée</i> › <i>Facture</i>.</li>'+
+   '<li>Le départ et l’arrivée sont préremplis, et le <b>prix de base</b> vient de la grille officielle.</li>'+
+   '<li>Ajoute si besoin une <b>dépose intermédiaire</b>, un <b>aller / retour</b> ou une <b>mise à disposition</b> avec sa durée.</li>'+
+   '<li><b>Trafic / attente se calcule tout seul</b> : montant de la course − prix de base − suppléments. Tu n’as rien à calculer. Tu peux quand même le modifier.</li>'+
+   '<li>Touche <b>Créer la facture</b> : un QR code s’affiche. Le client le scanne avec l’appareil photo de son téléphone, et la facture s’ouvre, en français et en anglais.</li>'+
+   '<li>Pour la garder, le client touche le bouton <b>sous la facture</b> : <i>« Enregistrer en PDF / imprimer – Save as PDF / Print »</i>. Tu peux aussi lui envoyer le lien par message.</li></ol>'+
+   '<div class="sub">Ce qui apparaît sur la facture</div><div class="note">Ton n° de taxi est toujours affiché. Le reste est à ton choix.</div>'+
+   '<div class="two"><input class="tagin" id="gdPrenom" placeholder="Ton prénom" value="'+esc(F.prenom)+'"><input class="tagin" id="gdTel" type="tel" inputmode="tel" placeholder="Ton téléphone" value="'+esc(F.tel)+'"></div>'+
+   sw("gdShowP",F.showPrenom,"Afficher mon prénom","Pour que le client puisse te rappeler")+sw("gdShowT",F.showTel,"Afficher mon téléphone")+sw("gdShowC",F.showCentrale,"Téléphone de la centrale",F.centrale)+
+   '<div class="note">Pour les clients en compte, tu pourras aussi faire une facture de plusieurs courses depuis leur fiche (onglet Clients). Tes coordonnées complètes, ton IBAN et ton logo se règlent dans Paramètres › Ma facture.</div>';},
+   wire:()=>{["gdShowP","gdShowT","gdShowC"].forEach((id,i)=>{const k=["showPrenom","showTel","showCentrale"][i];$(id).onclick=()=>{gSaveFac();setFac({[k]:!fac()[k]});renderGuide();};});},
+   save:()=>{gSaveFac();return true;}},
+ {t:"Code de verrouillage",opt:true,h:()=>'<p class="glead">Tu peux protéger Archiv par un code à 4 chiffres, demandé à l’ouverture et après une minute en arrière-plan.</p>'+
+   '<div class="gpt">Utile si tu prêtes ton téléphone ou si tu le laisses dans la voiture.</div>'+
+   '<div class="warnbox"><div>Si tu oublies le code, il faudra effacer Archiv et restaurer ta dernière sauvegarde.</div></div>'+
+   '<button class="btn sec" type="button" id="gdLock">'+(settings.lock?"Code déjà activé":"Activer un code maintenant")+'</button>',
+   wire:()=>{const b=$("gdLock");if(b&&!settings.lock)b.onclick=()=>{closeGuide();showTab("set");setTimeout(()=>{const x=$("stLock");if(x){x.scrollIntoView({behavior:"smooth",block:"center"});x.click();}},250);};}},
+ {t:"C’est prêt !",h:()=>'<p class="glead">Archiv est réglé. Sur la page Course, la carte <b>Premiers pas</b> t’accompagne jusqu’à ta première sauvegarde.</p>'+
+   '<div class="gpt">Tous ces réglages se retrouvent dans <b>Paramètres</b> (la roue en haut à droite).</div><div class="gpt">Pour revoir ce guide : Paramètres › Aide › <i>Revoir la mise en route</i>.</div>'+(canDemo()?'<div class="sub">Envie de tester d’abord ?</div>'+demoInviteHtml():'')}];
+function gSaveFac(){const p=$("gdPrenom"),t=$("gdTel");if(p||t)setFac({prenom:p?p.value.trim():fac().prenom,tel:t?t.value.trim():fac().tel});}
+function openGuide(){gStep=0;gF={email:profile.email||"",end:endAtStr(),goal:settings.goal||null,bk:+settings.backupDay||0};$("guideView").hidden=false;renderGuide();}
+function closeGuide(){$("guideView").hidden=true;settings.guided=Date.now();save("settings");renderAll();}
+function renderGuide(){const S=G_STEPS[gStep];const n=G_STEPS.length,last=gStep===n-1;
+  $("gdPane").innerHTML='<div class="gtop"><span class="gnum">Étape '+(gStep+1)+' sur '+n+'</span><button class="linkbtn" type="button" id="gdQuit">Quitter le guide</button></div>'+
+    '<div class="gdots">'+G_STEPS.map((x,i)=>'<span'+(i<=gStep?' class="on"':'')+'></span>').join("")+'</div>'+
+    '<h2 class="gtitle">'+esc(S.t)+'</h2><div class="gbody">'+S.h()+'</div>'+
+    '<div class="gnav">'+(gStep?'<button class="btn sec" type="button" id="gdPrev">Retour</button>':'<span></span>')+
+    '<button class="btn pri" type="button" id="gdNext">'+(last?"Commencer":"Suivant")+'</button></div>';
+  $("gdPane").scrollTop=0;window.scrollTo(0,0);
+  $("gdQuit").onclick=()=>{if(S.save&&!S.save())return;closeGuide();};
+  if($("gdPrev"))$("gdPrev").onclick=()=>{if(S.save&&!S.save())return;gStep--;renderGuide();};
+  $("gdNext").onclick=()=>{if(S.save&&!S.save())return;if(last){closeGuide();toast("Bonne route !");return;}gStep++;renderGuide();};
+  if(S.wire)S.wire();}
+
+/* ---------- carte « Premiers pas » sur la page Course ---------- */
+function ppItems(){return [["Débuter ta première journée",Object.keys(shifts).length>0],["Enregistrer ta première course",allRides().length>0],
+  ["Faire ta première facture",allRides().some(r=>r.inv)||ginvs.length>0],["Envoyer ton premier email du soir",!!settings.mailOk],["Faire ta première sauvegarde",!!settings.lastBackup]];}
+function ppHtml(){if(settings.ppHide||settings.demo)return "";const L=ppItems();const done=L.filter(x=>x[1]).length;if(done===L.length)return "";
+  return '<div class="ppcard"><div class="row2"><b>Premiers pas · '+done+'/'+L.length+'</b><button class="linkbtn" type="button" id="ppHide">Masquer</button></div>'+
+    L.map(([t,ok])=>'<div class="ppi'+(ok?' ok':'')+'"><span class="ck">✓</span><span>'+esc(t)+'</span></div>').join("")+
+    (canDemo()?'<button class="linkbtn" type="button" data-demo="1">Essayer avec des données d’exemple</button>':'')+'<button class="linkbtn" type="button" id="ppGuide">Revoir la mise en route</button></div>';}
+
+/* ================= MODE ESSAI (données fictives) ================= */
+function hasRealData(){return allRides().length>0||Object.keys(exps).some(k=>(exps[k]||[]).length)||clients.length>0||resas.length>0;}
+function canDemo(){return !settings.demo&&!hasRealData();}
+function startDemo(){if(!canDemo()){toast("Le mode essai n’est possible qu’avant tes premières vraies courses");return;}
+  const G=grid().filter(g=>g.a<=110);const pick=()=>G[Math.floor(Math.random()*G.length)];const today=new Date();today.setHours(12,0,0,0);
+  const hotel={id:uid("cl"),nom:"Hôtel Exemple",prenom:"",tel:"+377 93 00 00 00",adr:"Place du Casino, Monaco",mode:"compte",note:"Client fictif (mode essai)",rs:"Hôtel Exemple SAM (fictif)",fadr:"1, avenue Imaginaire – 98000 Monaco"};
+  const mme={id:uid("cl"),nom:"Martin",prenom:"Claire",tel:"+33 6 00 00 00 00",adr:"Boulevard Fictif, Monaco",mode:"direct",note:"Cliente fictive (mode essai)"};
+  const pt={id:uid("pt"),nom:"Collègue Exemple",lic:"99",tel:"+377 6 00 00 00 99"};
+  clients=[hotel,mme];partners=[pt];let nHotel=0;
+  for(let back=40;back>=1;back--){const d=new Date(today);d.setDate(d.getDate()-back);if(d.getDay()===0)continue;const k=dayKey(d);
+    const s=new Date(d);s.setHours(7,Math.floor(Math.random()*30),0,0);let t=s.getTime()+15*6e4;const L=[];const n=6+Math.floor(Math.random()*7);
+    for(let i=0;i<n;i++){t+=(15+Math.floor(Math.random()*40))*6e4;const g=pick();const dur=8+Math.floor(Math.random()*35);
+      const r={id:uid("r"),t:hm(new Date(t)),f:hm(new Date(t+dur*6e4)),a:g.a,x:false,dest:(g.c||[])[0]||"Monaco",dur};
+      if(Math.random()<0.05){Object.assign(r,{a:settings.cancelAmt||10,x:true,src:"app"});delete r.dest;delete r.f;}
+      else if(back===12&&i===2){Object.assign(r,{dest:"Mise à disposition",mad:150,a:225,f:hm(new Date(t+150*6e4))});t+=150*6e4;}
+      else if(back<=20&&nHotel<6&&Math.random()<0.25){r.cl=hotel.id;r.cln="Hôtel Exemple";r.np=1;nHotel++;}
+      else if(back===8&&i===1){r.ptk="p:"+pt.id;r.ptPay="collegue";r.cln="M. Smith (via "+pt.nom+")";r.npt=1;}
+      t+=dur*6e4;L.push(r);}
+    days[k]=L;const e=t+30*6e4;const pz=s.getTime()+4.5*36e5;
+    shifts["shift-"+s.getTime()]={s:s.getTime(),e,p:[{s:pz,e:pz+40*6e4}]};
+    if(back===15)tags[k]={k:["trafic"],note:""};}
+  const ex=(back,cat,ttc,rate,pays,lit)=>{const d=new Date(today);d.setDate(d.getDate()-back);const k=dayKey(d);(exps[k.slice(0,7)]=exps[k.slice(0,7)]||[]).push(Object.assign({id:uid("e"),c:Date.now(),d:k,cat,ttc,rate,pays},lit?{lit}:{}));};
+  [3,10,17,24,31,38].forEach(b=>ex(b,"carburant",95,0,"FR",52));ex(6,"lavage",25,20,"MC");ex(14,"autoroute",18.6,20,"FR");ex(21,"revision",340,20,"MC");
+  fixed={items:[{id:uid("f"),kind:"assurance",label:"Assurance (exemple)",amount:300,freq:"m",rate:0,start:dayKey(today).slice(0,7)}]};
+  const tm=new Date(today);tm.setDate(tm.getDate()+1);tm.setHours(9,0,0,0);
+  resas=[{id:uid("rs"),cl:mme.id,dt:tm.getTime(),from:"Monaco",to:"Aéroport de Nice",by:"me",note:"Réservation fictive",st:"prevue"}];
+  owes=[{id:uid("ow"),pk:"p:"+pt.id,d:dayKey(new Date(today.getTime()-5*864e5)),t:"18:00",a:33,dest:"Monaco → Cap-d’Ail",cl:hotel.id,cln:"Hôtel Exemple",np:1}];
+  settings.demo=Date.now();save();renderAll();showTab("in");toast("Mode essai : 40 jours de données fictives chargés");}
+async function endDemo(){days={};shifts={};tags={};exps={};station={};clients=[];partners=[];resas=[];owes=[];ginvs=[];fixed={items:[]};social={};
+  active=null;LS.del("active");LS.del("autoClosed");
+  Object.assign(settings,{demo:null,inv:null,learned:{},lastBackup:null,mailOk:0,ppHide:0});
+  try{await IDB.clear();}catch(e){}save();renderAll();showTab("in");toast("Données d’essai effacées : tu peux commencer pour de vrai");}
+function demoInviteHtml(){return canDemo()?'<button class="btn sec" type="button" data-demo="1">Essayer d’abord avec des données d’exemple</button><div class="note">Ton Archiv se remplit de 40 jours de courses, dépenses, clients et factures fictifs. Teste tout ce que tu veux, puis un bouton efface tout avant tes vraies courses.</div>':"";}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-demo]");if(!b)return;if(!$("guideView").hidden){$("guideView").hidden=true;settings.guided=Date.now();save("settings");}startDemo();});
 
 /* ================= ANNÉES : comparaison d'une année sur l'autre, récapitulatif annuel ================= */
 let yrSel=null,clYear=null;
@@ -3106,6 +3258,7 @@ $("instShare").onclick=async()=>{const url=appUrl();if(navigator.share){try{awai
 $("instBanner").onclick=openInstall;$("wInstallBtn").onclick=openInstall;
 $("bkBanner").onclick=openBackup;
 function renderBanners(){renderResaBanner();checkRecap();
+  {const D=$("demoBanner");if(D){D.hidden=!settings.demo;if(settings.demo&&!D.dataset.w){D.dataset.w=1;D.onclick=()=>armBtn(D,"Touche encore : tout effacer et commencer pour de vrai",endDemo);}}}
   $("bkBanner").hidden=!(profile&&!locked&&needBackup());
   if(!$("bkBanner").hidden){$("bkBannerTx").textContent=settings.lastBackup?"Sauvegarde de la semaine à faire · dernière le "+fmtD(new Date(settings.lastBackup)):"Fais ta première sauvegarde (iCloud / Drive)";}
   $("instBanner").hidden=!(profile&&!locked&&(isIOS||isAndroid)&&!standalone()&&!inClaude());}
@@ -3127,7 +3280,7 @@ $("suGo").onclick=()=>{const em=$("suEmail").value.trim();if(em&&!validEmail(em)
   profile={name:$("suName").value.trim(),lic:$("suLic").value.trim(),plate:$("suPlate").value.trim().toUpperCase(),van:suVan,vanPct:vp!=null&&vp>=0?vp:50,email:em};
   settings.setupAt=Date.now();save("profile","settings");
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
-  enterApp();toast("Bienvenue "+profile.name.split(" ")[0]+" !");};
+  enterApp();openGuide();};
 function enterApp(){$("welcomeView").hidden=true;$("setupView").hidden=true;$("topbar").hidden=false;resetForm();showTab("in");renderBanners();}
 
 /* ================= verrouillage ================= */
@@ -3194,6 +3347,7 @@ function renderSet(){
     (Object.keys(settings.learned||{}).length?'<div class="sub">Villes apprises</div><div class="chipsel sm" id="stLearned">'+Object.keys(settings.learned).map(n=>'<button type="button" data-ln="'+esc(n)+'">'+esc(n)+' ✕</button>').join("")+'</div><div class="note">Touche une ville pour l’oublier.</div>':'')+'</section>';
   h+='<section class="card" id="stEndSec"><div class="label">Fin de journée automatique</div><label class="field"><span>Heure de fermeture d’une journée oubliée</span><input class="tagin" id="stEndAt" type="time" value="'+esc(endAtStr())+'"></label><div class="note">Si tu oublies « Fin de journée », Archiv la ferme tout seul à la première de ces heures après ton début de journée, en gardant l’heure de ta dernière course comme heure de fin. Taxi de jour : par exemple 22:00. Taxi de nuit : par exemple 06:00. Par défaut : 05:00.</div></section>';
   h+='<section class="card"><div class="label">Objectif de chiffre d’affaires</div><label class="field"><span>Objectif journalier (€) · jauge sur la page Course</span><div class="emrow"><input class="tagin" id="stGoal" inputmode="decimal" placeholder="Ex. 400" value="'+esc(settings.goal||"")+'"><button class="btn sec sm" id="stGoalOk" type="button">OK</button></div></label></section>';
+  h+='<section class="card"><div class="label">Aide</div><div class="note">Le guide de mise en route reprend pas à pas les réglages importants : tes données, les trois sauvegardes, l’email du soir, la fin de journée automatique, la facture.</div><button class="btn sec" type="button" id="stGuide">Revoir la mise en route</button>'+(settings.demo?'<div class="note">Tu es en <b>mode essai</b> : les données affichées sont fictives.</div><button class="btn dng" type="button" id="stDemoEnd">Terminer l’essai et tout effacer</button>':demoInviteHtml())+'</section>';
   h+='<section class="card"><div class="label">Mes données pour une IA</div><div class="note">Un fichier Excel avec toute ton activité (courses, jours, mois, dépenses, charges) et un mode d’emploi, pensé pour être lu par une IA (Claude, ChatGPT…). Tu lui poses ensuite tes questions : comparer deux années, deux mois, trouver tes meilleures heures… Aucun nom de client n’y figure.</div><button class="btn vio" type="button" id="stAi">Exporter pour une IA</button><div class="mailst" id="stAiSt" hidden></div></section>';
   h+='<section class="card vi"><div class="label">Sauvegarde</div>'+
     '<div class="mailst'+(needBackup()?" err":lb?" ok":"")+'"><span class="ic">'+(needBackup()?"!":lb?"✓":"")+'</span><span>'+(lb?"Dernière sauvegarde : "+esc(fmtD(new Date(lb)))+" à "+hh(hm(new Date(lb))):"Aucune sauvegarde pour l’instant")+'</span></div>'+
@@ -3214,6 +3368,8 @@ function renderSet(){
   if(PERSO)h=h.replace('<section class="card vi"><div class="label">Van',amSection()+'<section class="card vi"><div class="label">Van');
   V.innerHTML=h;wireSet();if(PERSO)amWire();}
 function wireSet(){
+  if($("stGuide"))$("stGuide").onclick=openGuide;
+  if($("stDemoEnd"))$("stDemoEnd").onclick=()=>armBtn($("stDemoEnd"),"Confirmer : effacer les données d’essai",endDemo);
   if($("stEndAt"))$("stEndAt").onchange=()=>{const v=$("stEndAt").value;if(!/^\d{1,2}:\d{2}$/.test(v)){toast("Heure invalide");return;}settings.endAt=v;save("settings");toast("Fin automatique à "+hh(v));};
   if($("stAi"))$("stAi").onclick=()=>shareAiExport("stAiSt");
   {const V=$("viewSet");const map={stFPrenom:"prenom",stFTel:"tel",stFEmail:"email",stFAdr:"adr",stFIban:"iban",stFCtr:"centrale"};

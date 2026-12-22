@@ -39,6 +39,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);pad
 .tva{display:flex;justify-content:space-between;align-items:center;font-size:2.6cqw;line-height:1.2;color:#6B6E76;padding-top:.8cqw}
 .dense .ln{padding:.25cqw 0}.dense .en{display:inline;margin-left:1.2cqw;font-size:2cqw}.dense .trip{margin:1.2cqw 0 .8cqw}.dense .total .v{font-size:6.6cqw}
 .btn .en2{display:block;font-size:.72em;font-weight:500;letter-spacing:.04em;opacity:.8;margin-top:3px}
+.modn{margin-top:1cqw;padding:1cqw 1.6cqw;border-radius:1.4cqw;background:#F6E7B4;color:#5A4500;font-size:2.4cqw;font-weight:600;line-height:1.3}.modn .en{display:block;font-weight:500;font-size:2cqw;opacity:.85}
 .ctc{display:flex;flex-direction:column;gap:.3cqw;padding-top:1.1cqw;font-size:2.55cqw;line-height:1.25;color:#3B3D43}
 .ctc a{color:inherit;text-decoration:none;font-weight:700}
 .ctc .en{display:inline;font-size:2cqw;margin-left:1cqw}
@@ -64,9 +65,10 @@ else{
   const d=new Date(F.d);const tva=F.tot-F.tot/1.1;
   const EN=t=>/^d[ée]pose/i.test(t)?"Intermediate stop"+(t.match(/\(.*\)/)?" "+t.match(/\(.*\)/)[0]:""):/^aller/i.test(t)?"Return trip":/^attente/i.test(t)?"Waiting / traffic":/^prix de base/i.test(t)?"Base fare":/^mise à disposition/i.test(t)?"Driver at disposal"+(t.match(/–\s*(.*)$/)?" – "+t.match(/–\s*(.*)$/)[1]:""):"";
   const lines=(F.b>0||!(F.i&&F.i.length))?[["Prix de base",F.b]]:[];if(F.w)lines.push(["Attente / trafic",F.w]);(F.i||[]).forEach(x=>lines.push([x[0]||"Dépose intermédiaire",x[1]]));
-  const extra=(F.tl?1:0)+(F.ct?1:0);
+  const extra=(F.tl?1:0)+(F.ct?1:0)+(F.md?1:0);
   R.innerHTML='<div class="inv'+(lines.length+extra>4?' dense':'')+'"><img class="bg" src="img/facture-fond.jpg" alt=""><div class="panel">'+
     '<div class="top"><div><div class="k">Facture · Invoice</div><div class="taxi">Taxi N°'+esc(F.n)+'</div>'+(F.pn?'<div class="pn">'+esc(F.pn)+'</div>':'')+'</div><div class="meta">N° / No. <b>'+esc(F.no)+'</b>'+d.toLocaleDateString("fr-FR")+' · '+String(d.getHours()).padStart(2,"0")+'h'+String(d.getMinutes()).padStart(2,"0")+'</div></div>'+
+    (F.md?'<div class="modn">Facture modifiée le '+esc(F.md.slice(8,10)+"/"+F.md.slice(5,7)+"/"+F.md.slice(0,4))+' à '+esc(F.md.slice(11,13))+'h'+esc(F.md.slice(14,16))+(F.on?' · remplace la n° <span style="white-space:nowrap">'+esc(F.on)+'</span>':'')+'<span class="en">Amended invoice'+(F.on?' · replaces No. '+esc(F.on):'')+'</span></div>':'')+
     '<div class="trip"><span class="dot"></span><span><div class="lb">Départ<span class="en">Departure</span></div><div class="pl">'+esc(F.f)+'</div></span><span class="bar"></span><span></span>'+
     '<span class="dot end"></span><span><div class="lb">Arrivée<span class="en">Arrival</span></div><div class="pl">'+esc(F.t)+'</div></span></div>'+
     '<div class="lines">'+lines.map(l=>'<div class="ln"><span>'+esc(l[0])+'<span class="en">'+esc(EN(l[0]))+'</span></span><span>'+eur(l[1])+'</span></div>').join("")+'</div>'+
