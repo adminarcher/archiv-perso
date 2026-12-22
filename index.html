@@ -1011,7 +1011,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
 "use strict";
 /* ================= ARCHIV · noyau ================= */
 const PERSO=true; // remplacé par true pour la version perso
-const APPV="1.9.0";
+const APPV="1.9.1";
 const CONTACT="Noaro.taxi@gmail.com";
 const APP_URL_DEFAULT=PERSO?"https://adminarcher.github.io/archiv-perso/":"https://adminarcher.github.io/archiv/";
 const APP_NAME=PERSO?"Archiv Perso":"Archiv";
@@ -1915,8 +1915,10 @@ function sharePlan(list){const out={share:[],dl:[],alt:0};
   list.forEach(f=>{const F=mkFile(f.name,f.blob,f.type);if(can(F)){out.share.push(F);return;}
     if(f.alt){const A=mkFile(f.alt.name,f.alt.blob,f.alt.type);if(can(A)){out.share.push(A);out.alt++;return;}}out.dl.push(f);});
   return out;}
+function isDesktop(){const ua=navigator.userAgent||"";if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua))return false;if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)return false;return true;}
 async function shareFiles(list,meta){
   const plan=sharePlan(list);let shared=false;
+  if(isDesktop()){plan.share=[];plan.dl=list.slice();}
   if(plan.share.length){
     let ok=false;try{ok=navigator.canShare({files:plan.share});}catch(e){}
     if(ok){try{await navigator.share({files:plan.share,title:meta.title||"Archiv",text:meta.text||""});shared=true;}
