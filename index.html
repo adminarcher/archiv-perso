@@ -459,6 +459,7 @@ a.btn{text-decoration:none;text-align:center;display:inline-flex;align-items:cen
 .cmpt{table-layout:fixed}.cmpt thead th{text-align:right;font-size:.85rem}.cmpt tr.lb th{text-align:left;padding:8px 4px 0;border-bottom:0;color:var(--muted);font-weight:600}.cmpt td{white-space:normal}.cmpt td:last-child{font-weight:600}
 .cmpt small.pc{display:block;font-size:.8em;font-weight:500;opacity:.85}
 .cmpt td.up{color:var(--ok)}.cmpt td.down{color:var(--red-fg)}
+.autonote{margin-top:14px;padding:12px 14px;border:1px solid var(--violet-line);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;gap:10px;text-align:left;font-size:.92rem;max-width:420px}
 .orow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
 .gvit{border:1px solid var(--line-soft);border-radius:12px;background:var(--deep);overflow:hidden}
 .gvit.on{border-color:var(--gold-line)}
@@ -602,6 +603,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
     <div class="hd" id="homeDate"></div>
     <button class="bigcircle" id="startBtn" type="button"><span class="a">Débuter</span><span class="b">la journée</span></button>
     <div class="hn">L’heure de début de ta journée de travail sera enregistrée.</div>
+    <div id="autoNote"></div>
   </div>
 
   <!-- PAUSE -->
@@ -989,7 +991,7 @@ button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-ali
 "use strict";
 /* ================= ARCHIV · noyau ================= */
 const PERSO=true; // remplacé par true pour la version perso
-const APPV="1.7.0";
+const APPV="1.7.1";
 const CONTACT="Noaro.taxi@gmail.com";
 const APP_URL_DEFAULT=PERSO?"https://adminarcher.github.io/archiv-perso/":"https://adminarcher.github.io/archiv/";
 const APP_NAME=PERSO?"Archiv Perso":"Archiv";
@@ -1130,11 +1132,16 @@ function ridesBetween(a,b){const ka=dayKey(new Date(a)),kb=dayKey(new Date(b));c
 function lastActivity(sh,limit){let last=sh.s;ridesBetween(sh.s,limit).forEach(r=>{const ms=rideMs(r)+((r.dur||0)*6e4);if(ms>last&&ms<=limit)last=ms;});
   (sh.p||[]).forEach(p=>{if(p.e&&p.e>last&&p.e<=limit)last=p.e;});return last;}
 function closeShift(k,at){const sh=shifts[k];if(!sh||sh.e)return;const p=openPause(sh);if(p)p.e=Math.max(p.s,at);sh.e=Math.max(sh.s,at);save("shifts");}
-/* une seule journée ouverte : une journée oubliée (plus de 20 h) est fermée à sa dernière activité */
+/* une seule journée ouverte : une journée oubliée est fermée à sa dernière activité,
+   à la première « heure de fin automatique » (Paramètres, 5 h par défaut) qui suit son début */
+function endAtStr(){const v=String(settings.endAt||"05:00");return /^\d{1,2}:\d{2}$/.test(v)?v:"05:00";}
+function endCut(s){const [h,m]=endAtStr().split(":").map(Number);const d=new Date(s);d.setHours(h,m,0,0);if(d.getTime()<=s+36e5)d.setDate(d.getDate()+1);return d.getTime();}
 function tidyShifts(){const now=Date.now();
   const open=Object.keys(shifts).filter(k=>shifts[k]&&!shifts[k].e).sort((a,b)=>shifts[b].s-shifts[a].s);
-  open.forEach((k,i)=>{const sh=shifts[k];const stale=now-sh.s>20*36e5;
-    if(i>0||stale){const next=i>0?shifts[open[i-1]].s:now;closeShift(k,lastActivity(sh,Math.min(next,sh.s+20*36e5,now)));shifts[k].auto=true;save("shifts");}});}
+  open.forEach((k,i)=>{const sh=shifts[k];const cut=endCut(sh.s);const stale=now>=cut;
+    if(i>0||stale){const next=i>0?shifts[open[i-1]].s:now;closeShift(k,lastActivity(sh,Math.min(next,cut,now)));shifts[k].auto=true;save("shifts");if(i===0)LS.set("autoClosed",k);}});}
+function autoNoteHtml(){const k=LS.get("autoClosed",null);const sh=k&&shifts[k];if(!sh||!sh.e||curShift())return "";
+  const d=new Date(sh.s);return '<div class="autonote"><div><b>Journée fermée automatiquement</b><br>Ta journée du '+esc(fmtD(d))+' a été fermée à '+hh(hm(new Date(sh.e)))+' (dernière activité).</div><div class="row3"><button class="btn sec sm" type="button" id="anMail">Email de la journée</button><button class="btn sec sm" type="button" id="anOk">OK</button></div></div>';}
 function curShift(){let best=null;for(const k in shifts){const x=shifts[k];if(x&&!x.e&&(!best||x.s>shifts[best].s))best=k;}return best;}
 function dayRides(){const k=curShift();if(k)return ridesBetween(shifts[k].s,Date.now()+6e4);
   const d=dayKey(new Date());return (days[d]||[]).map(r=>Object.assign({d},r));}
@@ -1244,6 +1251,7 @@ let svcTimer=null;
 function renderCourse(){
   if(!profile)return;
   tidyShifts();
+  {const N=$("autoNote");if(N){N.innerHTML=autoNoteHtml();if($("anOk"))$("anOk").onclick=()=>{LS.del("autoClosed");N.innerHTML="";};if($("anMail"))$("anMail").onclick=()=>{const k=LS.get("autoClosed",null);LS.del("autoClosed");N.innerHTML="";if(k&&shifts[k])openEnd(k);};}}
   const k=curShift();const sh=k?shifts[k]:null;const pz=sh?openPause(sh):null;
   const on=tab==="in"&&!locked;
   $("homeView").hidden=!(on&&!k);$("pauseView").hidden=!(on&&pz);$("rideView").hidden=!(on&&k&&!pz);
@@ -3184,6 +3192,7 @@ function renderSet(){
     '<label class="field"><span>Montant d’une annulation (commande via l’application) · 0 € par téléphone</span><div class="emrow"><input class="tagin" id="stCancel" inputmode="decimal" value="'+esc(String(settings.cancelAmt).replace(".",","))+'"><button class="btn sec sm" id="stCancelOk" type="button">OK</button></div></label>'+
     '<button class="btn dng sm" id="stGridReset" type="button">Revenir à la grille officielle</button>'+
     (Object.keys(settings.learned||{}).length?'<div class="sub">Villes apprises</div><div class="chipsel sm" id="stLearned">'+Object.keys(settings.learned).map(n=>'<button type="button" data-ln="'+esc(n)+'">'+esc(n)+' ✕</button>').join("")+'</div><div class="note">Touche une ville pour l’oublier.</div>':'')+'</section>';
+  h+='<section class="card" id="stEndSec"><div class="label">Fin de journée automatique</div><label class="field"><span>Heure de fermeture d’une journée oubliée</span><input class="tagin" id="stEndAt" type="time" value="'+esc(endAtStr())+'"></label><div class="note">Si tu oublies « Fin de journée », Archiv la ferme tout seul à la première de ces heures après ton début de journée, en gardant l’heure de ta dernière course comme heure de fin. Taxi de jour : par exemple 22:00. Taxi de nuit : par exemple 06:00. Par défaut : 05:00.</div></section>';
   h+='<section class="card"><div class="label">Objectif de chiffre d’affaires</div><label class="field"><span>Objectif journalier (€) · jauge sur la page Course</span><div class="emrow"><input class="tagin" id="stGoal" inputmode="decimal" placeholder="Ex. 400" value="'+esc(settings.goal||"")+'"><button class="btn sec sm" id="stGoalOk" type="button">OK</button></div></label></section>';
   h+='<section class="card"><div class="label">Mes données pour une IA</div><div class="note">Un fichier Excel avec toute ton activité (courses, jours, mois, dépenses, charges) et un mode d’emploi, pensé pour être lu par une IA (Claude, ChatGPT…). Tu lui poses ensuite tes questions : comparer deux années, deux mois, trouver tes meilleures heures… Aucun nom de client n’y figure.</div><button class="btn vio" type="button" id="stAi">Exporter pour une IA</button><div class="mailst" id="stAiSt" hidden></div></section>';
   h+='<section class="card vi"><div class="label">Sauvegarde</div>'+
@@ -3205,6 +3214,7 @@ function renderSet(){
   if(PERSO)h=h.replace('<section class="card vi"><div class="label">Van',amSection()+'<section class="card vi"><div class="label">Van');
   V.innerHTML=h;wireSet();if(PERSO)amWire();}
 function wireSet(){
+  if($("stEndAt"))$("stEndAt").onchange=()=>{const v=$("stEndAt").value;if(!/^\d{1,2}:\d{2}$/.test(v)){toast("Heure invalide");return;}settings.endAt=v;save("settings");toast("Fin automatique à "+hh(v));};
   if($("stAi"))$("stAi").onclick=()=>shareAiExport("stAiSt");
   {const V=$("viewSet");const map={stFPrenom:"prenom",stFTel:"tel",stFEmail:"email",stFAdr:"adr",stFIban:"iban",stFCtr:"centrale"};
     Object.keys(map).forEach(id=>{const el=$(id);if(el)el.onchange=()=>{let v=el.value.trim();if(id==="stFIban")v=v.toUpperCase().replace(/\s+/g," ");if(id==="stFEmail"&&v&&!validEmail(v)){toast("Adresse email invalide");return;}setFac({[map[id]]:v});toast("Enregistré");};});
